@@ -1,53 +1,76 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * Wapply Design System — Stitch color palette
+ * Primary:   #000000  (Black)
+ * Secondary: #10B981  (Green)
+ * Tertiary:  #F0FDF4  (Mint background)
+ * Neutral:   #6B7280  (Gray)
+ * Font:      Manrope
  */
 
-import { Platform } from 'react-native';
-
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
-
 export const Colors = {
-  light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
-  },
-  dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
-  },
+  primary: '#000000',
+  primaryFg: '#FFFFFF',
+
+  secondary: '#10B981',
+  secondaryDark: '#059669',
+  secondaryLight: '#D1FAE5',
+  secondaryFg: '#FFFFFF',
+
+  tertiary: '#F0FDF4',
+  tertiaryBorder: '#BBF7D0',
+
+  neutral: '#6B7280',
+  neutralLight: '#9CA3AF',
+  neutralLighter: '#E5E7EB',
+  neutralBg: '#F9FAFB',
+  neutralBgAlt: '#F3F4F6',
+
+  text: '#111111',
+  textSub: '#6B7280',
+  textMuted: '#9CA3AF',
+
+  surface: '#FFFFFF',
+  border: '#E5E7EB',
+
+  danger: '#EF4444',
+  dangerLight: '#FEE2E2',
+
+  // Tab bar
+  tabActive: '#10B981',
+  tabInactive: '#6B7280',
 };
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
+export const Typography = {
+  heading1: { fontFamily: 'Manrope_700Bold', fontSize: 24 },
+  heading2: { fontFamily: 'Manrope_700Bold', fontSize: 20 },
+  heading3: { fontFamily: 'Manrope_700Bold', fontSize: 17 },
+  heading4: { fontFamily: 'Manrope_600SemiBold', fontSize: 15 },
+  body:     { fontFamily: 'Manrope_400Regular', fontSize: 14 },
+  bodyMed:  { fontFamily: 'Manrope_500Medium', fontSize: 14 },
+  label:    { fontFamily: 'Manrope_600SemiBold', fontSize: 12 },
+  caption:  { fontFamily: 'Manrope_400Regular', fontSize: 11 },
+};
+
+export const Radius = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  pill: 999,
+};
+
+export const Shadow = {
+  card: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
+  dropdown: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 10,
   },
-  web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
-    mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-  },
-});
+};

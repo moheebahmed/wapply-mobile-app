@@ -1,12 +1,7 @@
 /**
- * ScreenWrapper
- * Shared layout used by every tab screen.
- * Includes: SafeArea, top header (hamburger + logo + avatar/profile dropdown), hamburger drawer.
- *
- * Usage:
- *   <ScreenWrapper activeNav="Chatbots">
- *     ... your screen content ...
- *   </ScreenWrapper>
+ * ScreenWrapper — shared layout for every tab screen.
+ * Header: hamburger + logo + avatar dropdown
+ * Drawer: slide-in nav
  */
 
 import React, { useState } from 'react';
@@ -21,20 +16,20 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { Colors, Radius, Shadow } from '@/constants/theme';
 
 const NAV_ITEMS = [
-  { label: 'Overview',       route: '/(tabs)' },
-  { label: 'Chatbots',       route: '/(tabs)/chatbots' },
-  { label: 'Leads',          route: '/(tabs)/leads' },
-  { label: 'Analytics',      route: '/(tabs)/analytics' },
-  { label: 'Knowledge base', route: null },
-  { label: 'Integrations',   route: null },
-  { label: 'Subscription',   route: null },
+  { label: 'Overview',       icon: 'grid-outline' as const,               route: '/(tabs)' },
+  { label: 'Chatbots',       icon: 'chatbubble-ellipses-outline' as const, route: '/(tabs)/chatbots' },
+  { label: 'Leads',          icon: 'people-outline' as const,              route: '/(tabs)/leads' },
+  { label: 'Analytics',      icon: 'bar-chart-outline' as const,           route: '/(tabs)/analytics' },
+  { label: 'Knowledge base', icon: 'book-outline' as const,                route: null },
+  { label: 'Integrations',   icon: 'git-network-outline' as const,         route: null },
+  { label: 'Subscription',   icon: 'card-outline' as const,                route: null },
 ];
 
 type Props = {
   children: React.ReactNode;
-  /** Which nav item should appear highlighted in the drawer */
   activeNav: string;
 };
 
@@ -47,23 +42,20 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
 
       {/* ── Header ── */}
       <View style={styles.header}>
-
-        {/* Hamburger */}
         <TouchableOpacity
           onPress={() => { setProfileOpen(false); setDrawerOpen(true); }}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={styles.menuBtn}
         >
-          <Ionicons name="menu" size={26} color="#111111" />
+          <Ionicons name="menu" size={24} color={Colors.text} />
         </TouchableOpacity>
 
-        {/* Logo */}
         <Image
           source={require('../assets/images/waaply-logo.png')}
           style={styles.headerLogo}
           resizeMode="contain"
         />
 
-        {/* Avatar + dropdown */}
         <View style={styles.profileWrapper}>
           <TouchableOpacity
             onPress={() => { setDrawerOpen(false); setProfileOpen(v => !v); }}
@@ -71,19 +63,23 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
             activeOpacity={0.8}
           >
             <View style={styles.avatar}>
-              <Ionicons name="person" size={19} color="#374151" />
+              <Ionicons name="person" size={18} color={Colors.neutral} />
             </View>
           </TouchableOpacity>
 
           {profileOpen && (
             <View style={styles.profileDropdown}>
               <TouchableOpacity style={styles.profileItem} onPress={() => setProfileOpen(false)} activeOpacity={0.7}>
-                <Ionicons name="person-outline" size={18} color="#374151" />
+                <View style={styles.profileItemIcon}>
+                  <Ionicons name="person-outline" size={16} color={Colors.neutral} />
+                </View>
                 <Text style={styles.profileItemText}>Profile</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.profileItem} onPress={() => setProfileOpen(false)} activeOpacity={0.7}>
-                <Ionicons name="settings-outline" size={18} color="#374151" />
+                <View style={styles.profileItemIcon}>
+                  <Ionicons name="settings-outline" size={16} color={Colors.neutral} />
+                </View>
                 <Text style={styles.profileItemText}>Settings</Text>
               </TouchableOpacity>
 
@@ -94,8 +90,10 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
                 onPress={() => { setProfileOpen(false); router.replace('/login'); }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="log-out-outline" size={18} color="#ef4444" />
-                <Text style={styles.logoutItemText}>Logout</Text>
+                <View style={styles.profileItemIcon}>
+                  <Ionicons name="log-out-outline" size={16} color={Colors.danger} />
+                </View>
+                <Text style={styles.logoutText}>Logout</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -118,6 +116,17 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
           onPress={() => setDrawerOpen(false)}
         >
           <TouchableOpacity activeOpacity={1} style={styles.drawer}>
+            {/* Drawer header */}
+            <View style={styles.drawerHeader}>
+              <Image
+                source={require('../assets/images/waaply-logo.png')}
+                style={styles.drawerLogo}
+                resizeMode="contain"
+              />
+            </View>
+
+            <View style={styles.drawerDivider} />
+
             {NAV_ITEMS.map((item) => {
               const isActive = item.label === activeNav;
               return (
@@ -130,9 +139,19 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
                     if (item.route) router.push(item.route as any);
                   }}
                 >
+                  <View style={[styles.drawerIconWrap, isActive && styles.drawerIconWrapActive]}>
+                    <Ionicons
+                      name={item.icon}
+                      size={18}
+                      color={isActive ? Colors.secondary : Colors.neutral}
+                    />
+                  </View>
                   <Text style={[styles.drawerItemText, isActive && styles.drawerItemTextActive]}>
                     {item.label}
                   </Text>
+                  {isActive && (
+                    <View style={styles.drawerActiveDot} />
+                  )}
                 </TouchableOpacity>
               );
             })}
@@ -147,7 +166,7 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: Colors.neutralBg,
   },
 
   // Header
@@ -156,47 +175,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 2,
-    backgroundColor: '#ffffff',
-    borderBottomColor: '#e5e7eb',
+    paddingVertical: 5,
+    backgroundColor: Colors.surface,
+    borderBottomColor: Colors.border,
     borderBottomWidth: 1,
     zIndex: 100,
+  },
+  menuBtn: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerLogo: {
     width: 80,
     height: 60,
   },
 
-  // Profile
+  // Avatar
   profileWrapper: {
     position: 'relative',
     zIndex: 1000,
   },
   avatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#f3f4f6',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Colors.neutralBgAlt,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderWidth: 1.5,
+    borderColor: Colors.border,
   },
+
+  // Profile dropdown
   profileDropdown: {
     position: 'absolute',
-    top: 46,
+    top: 44,
     right: 0,
-    width: 170,
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
+    width: 175,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
     paddingVertical: 6,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 10,
+    borderColor: Colors.border,
+    ...Shadow.dropdown,
   },
   profileItem: {
     flexDirection: 'row',
@@ -205,58 +228,97 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     gap: 10,
   },
-  profileItemText: {
-    fontSize: 14,
-    color: '#374151',
-    fontWeight: '500',
+  profileItemIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: Colors.neutralBgAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  logoutItemText: {
+  profileItemText: {
+    fontFamily: 'Manrope_500Medium',
     fontSize: 14,
-    color: '#ef4444',
-    fontWeight: '600',
+    color: Colors.text,
+  },
+  logoutText: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 14,
+    color: Colors.danger,
   },
   dropdownDivider: {
     height: 1,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: Colors.neutralBgAlt,
     marginVertical: 4,
   },
 
   // Drawer
   drawerOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.35)',
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
   drawer: {
     position: 'absolute',
     top: 0,
     left: 0,
     bottom: 0,
-    width: 220,
-    backgroundColor: '#ffffff',
-    paddingTop: 60,
-    shadowColor: '#000',
-    shadowOffset: { width: 4, height: 0 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 8,
+    width: 240,
+    backgroundColor: Colors.surface,
+    paddingTop: 0,
+    ...Shadow.dropdown,
+  },
+  drawerHeader: {
+    paddingHorizontal: 20,
+    paddingTop: 56,
+    paddingBottom: 16,
+  },
+  drawerLogo: {
+    width: 100,
+    height: 40,
+  },
+  drawerDivider: {
+    height: 1,
+    backgroundColor: Colors.border,
+    marginBottom: 8,
   },
   drawerItem: {
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     marginHorizontal: 8,
+    borderRadius: Radius.md,
     marginBottom: 2,
+    gap: 12,
   },
   drawerItemActive: {
-    backgroundColor: '#111111',
+    backgroundColor: Colors.tertiary,
+  },
+  drawerIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    backgroundColor: Colors.neutralBgAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  drawerIconWrapActive: {
+    backgroundColor: Colors.secondaryLight,
   },
   drawerItemText: {
-    fontSize: 15,
-    color: '#374151',
-    fontWeight: '400',
+    fontFamily: 'Manrope_500Medium',
+    fontSize: 14,
+    color: Colors.neutral,
+    flex: 1,
   },
   drawerItemTextActive: {
-    color: '#ffffff',
-    fontWeight: '600',
+    fontFamily: 'Manrope_700Bold',
+    color: Colors.text,
+  },
+  drawerActiveDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.secondary,
   },
 });
