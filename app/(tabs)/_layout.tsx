@@ -64,6 +64,22 @@ export default function TabLayout() {
         name="explore"
         options={{ href: null }}
       />
+      <Tabs.Screen
+        name="profile"
+        options={{ href: null }}
+      />
+      <Tabs.Screen
+        name="knowledge-base"
+        options={{ href: null }}
+      />
+      <Tabs.Screen
+        name="integrations"
+        options={{ href: null }}
+      />
+      <Tabs.Screen
+        name="subscription"
+        options={{ href: null }}
+      />
     </Tabs>
   );
 }

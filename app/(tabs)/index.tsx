@@ -67,7 +67,8 @@ export default function OverviewScreen() {
             <Text style={styles.sectionTitle}>Your chatbots</Text>
             <TouchableOpacity style={styles.viewAllBtn}>
               <Text style={styles.viewAll}>View all</Text>
-              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} />
+              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} style={{ marginTop: 3 }}
+              />
             </TouchableOpacity>
           </View>
           <View style={styles.emptyState}>
@@ -91,7 +92,7 @@ export default function OverviewScreen() {
             <Text style={styles.sectionTitle}>Recent leads</Text>
             <TouchableOpacity style={styles.viewAllBtn}>
               <Text style={styles.viewAll}>View all</Text>
-              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} />
+              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} style={{ marginTop: 3 }} />
             </TouchableOpacity>
           </View>
           <View style={styles.emptyLeads}>

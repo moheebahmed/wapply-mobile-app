@@ -23,9 +23,9 @@ const NAV_ITEMS = [
   { label: 'Chatbots',       icon: 'chatbubble-ellipses-outline' as const, route: '/(tabs)/chatbots' },
   { label: 'Leads',          icon: 'people-outline' as const,              route: '/(tabs)/leads' },
   { label: 'Analytics',      icon: 'bar-chart-outline' as const,           route: '/(tabs)/analytics' },
-  { label: 'Knowledge base', icon: 'book-outline' as const,                route: null },
-  { label: 'Integrations',   icon: 'git-network-outline' as const,         route: null },
-  { label: 'Subscription',   icon: 'card-outline' as const,                route: null },
+  { label: 'Knowledge base', icon: 'book-outline' as const,                route: '/(tabs)/knowledge-base' },
+  { label: 'Integrations',   icon: 'git-network-outline' as const,         route: '/(tabs)/integrations' },
+  { label: 'Subscription',   icon: 'card-outline' as const,                route: '/(tabs)/subscription' },
 ];
 
 type Props = {
@@ -69,7 +69,7 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
 
           {profileOpen && (
             <View style={styles.profileDropdown}>
-              <TouchableOpacity style={styles.profileItem} onPress={() => setProfileOpen(false)} activeOpacity={0.7}>
+              <TouchableOpacity style={styles.profileItem} onPress={() => { setProfileOpen(false); router.push('/(tabs)/profile'); }} activeOpacity={0.7}>
                 <View style={styles.profileItemIcon}>
                   <Ionicons name="person-outline" size={16} color={Colors.neutral} />
                 </View>

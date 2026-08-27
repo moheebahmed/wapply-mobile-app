@@ -27,16 +27,16 @@ const MENU_SECTIONS: { title: string; items: MenuItem[] }[] = [
   {
     title: 'Configuration',
     items: [
-      { label: 'Knowledge base', icon: 'book-outline',        route: null, iconBg: Colors.neutralBgAlt, iconColor: Colors.neutral },
-      { label: 'Integrations',   icon: 'git-network-outline', route: null, badge: 'Soon', iconBg: Colors.neutralBgAlt, iconColor: Colors.neutral },
+      { label: 'Knowledge base', icon: 'book-outline',        route: '/(tabs)/knowledge-base', iconBg: Colors.neutralBgAlt, iconColor: Colors.neutral },
+      { label: 'Integrations',   icon: 'git-network-outline', route: '/(tabs)/integrations', badge: 'Soon', iconBg: Colors.neutralBgAlt, iconColor: Colors.neutral },
     ],
   },
   {
     title: 'Account',
     items: [
-      { label: 'Subscription', icon: 'card-outline',    route: null, iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
-      { label: 'Settings',     icon: 'settings-outline', route: null, iconBg: Colors.neutralBgAlt,  iconColor: Colors.neutral },
-      { label: 'Help & Support', icon: 'help-circle-outline', route: null, iconBg: '#DBEAFE', iconColor: '#2563EB' },
+      { label: 'Subscription', icon: 'card-outline',        route: '/(tabs)/subscription', iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
+      { label: 'Settings',     icon: 'settings-outline',    route: '/(tabs)/profile', iconBg: Colors.neutralBgAlt,  iconColor: Colors.neutral },
+      { label: 'Help & Support', icon: 'help-circle-outline', route: null,     iconBg: '#DBEAFE',             iconColor: '#2563EB' },
     ],
   },
 ];
