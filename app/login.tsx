@@ -94,6 +94,8 @@ export default function LoginScreen() {
                 <View style={[styles.inputWrap, focusedField === 'password' && styles.inputFocused]}>
                   <Ionicons name="lock-closed-outline" size={17} color={focusedField === 'password' ? Colors.secondary : Colors.neutralLight} />
                   <TextInput
+                    key={showPass ? 'visible' : 'hidden'}   
+
                     style={styles.input}
                     value={password}
                     onChangeText={setPassword}
