@@ -17,10 +17,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radius, Shadow } from '@/constants/theme';
 
 export default function LoginScreen() {
-  const [email, setEmail]           = useState('');
-  const [password, setPassword]     = useState('');
-  const [showPass, setShowPass]     = useState(false);
-  const [focusedField, setFocused]  = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [focusedField, setFocused] = useState<string | null>(null);
 
   const handleLogin = () => {
     if (!email.trim() || !password) {
@@ -86,7 +86,7 @@ export default function LoginScreen() {
               <View style={styles.fieldGroup}>
                 <View style={styles.labelRow}>
                   <Text style={styles.label}>Password</Text>
-                  <TouchableOpacity>
+                  <TouchableOpacity onPress={() => router.push('/forgot-password')}>
                     <Text style={styles.forgotLink}>Forgot password?</Text>
                   </TouchableOpacity>
                 </View>
@@ -112,7 +112,7 @@ export default function LoginScreen() {
               {/* Login button */}
               <TouchableOpacity style={styles.loginBtn} onPress={handleLogin} activeOpacity={0.85}>
                 <Text style={styles.loginBtnText}>Log in</Text>
-                <Ionicons name="arrow-forward" size={16} color={Colors.primaryFg} />
+                <Ionicons name="arrow-forward" size={16} color={Colors.primaryFg} style={{ marginTop: 5 }} />
               </TouchableOpacity>
 
               {/* Divider */}

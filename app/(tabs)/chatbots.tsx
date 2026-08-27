@@ -63,7 +63,7 @@ export default function ChatbotsScreen() {
 
           <TouchableOpacity style={styles.getStartedBtn} activeOpacity={0.85} onPress={() => router.push('/create-chatbot')}>
             <Text style={styles.getStartedText}>Get started</Text>
-            <Ionicons name="arrow-forward" size={15} color={Colors.primaryFg} />
+            <Ionicons name="arrow-forward" size={15} color={Colors.primaryFg} style={{ marginTop: 3 }}/>
           </TouchableOpacity>
         </View>
 

@@ -16,7 +16,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radius, Shadow } from '@/constants/theme';
 
-type Plan    = 'Free' | 'Starter' | 'Growth';
+type Plan = 'Free' | 'Starter' | 'Growth';
 type Billing = 'Monthly' | 'Yearly';
 
 const PLANS: { name: Plan; price: string; monthlyPrice: string; yearlyPrice: string; features: string[] }[] = [
@@ -44,15 +44,15 @@ const PLANS: { name: Plan; price: string; monthlyPrice: string; yearlyPrice: str
 ];
 
 export default function SignupScreen() {
-  const [plan, setPlan]                   = useState<Plan>('Free');
-  const [billing, setBilling]             = useState<Billing>('Monthly');
-  const [name, setName]                   = useState('');
-  const [company, setCompany]             = useState('');
-  const [email, setEmail]                 = useState('');
-  const [password, setPassword]           = useState('');
-  const [confirmPassword, setConfirm]     = useState('');
-  const [showPass, setShowPass]           = useState(false);
-  const [focusedField, setFocused]        = useState<string | null>(null);
+  const [plan, setPlan] = useState<Plan>('Free');
+  const [billing, setBilling] = useState<Billing>('Monthly');
+  const [name, setName] = useState('');
+  const [company, setCompany] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirm] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [focusedField, setFocused] = useState<string | null>(null);
 
   const handleContinue = () => {
     if (!name.trim() || !email.trim() || !password || !confirmPassword) {
@@ -215,7 +215,7 @@ export default function SignupScreen() {
                 <Text style={styles.continueBtnText}>
                   {plan === 'Free' ? 'Create account' : 'Continue to payment'}
                 </Text>
-                <Ionicons name="arrow-forward" size={16} color={Colors.primaryFg} />
+                <Ionicons name="arrow-forward" size={16} color={Colors.primaryFg} style={{ marginTop: 3 }} />
               </TouchableOpacity>
 
               <Text style={styles.footerText}>
