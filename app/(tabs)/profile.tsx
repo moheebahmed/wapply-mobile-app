@@ -230,7 +230,7 @@ export default function ProfileScreen() {
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
                 <Ionicons
-                  name={showNew ? 'eye-off-outline' : 'eye-outline'}
+                  name={showNew ? 'eye-outline' : 'eye-off-outline'}
                   size={16}
                   color={Colors.neutralLight}
                 />
@@ -262,7 +262,7 @@ export default function ProfileScreen() {
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
                 <Ionicons
-                  name={showConfirm ? 'eye-off-outline' : 'eye-outline'}
+                  name={showConfirm ? 'eye-outline' : 'eye-off-outline'}
                   size={16}
                   color={Colors.neutralLight}
                 />

@@ -117,13 +117,15 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
         >
           <TouchableOpacity activeOpacity={1} style={styles.drawer}>
             {/* Drawer header */}
-            <View style={styles.drawerHeader}>
-              <Image
-                source={require('../assets/images/waaply-logo.png')}
-                style={styles.drawerLogo}
-                resizeMode="contain"
-              />
-            </View>
+            <SafeAreaView edges={['top']} style={styles.drawerSafeArea}>
+              <View style={styles.drawerHeader}>
+                <Image
+                  source={require('../assets/images/waaply-logo.png')}
+                  style={styles.drawerLogo}
+                  resizeMode="contain"
+                />
+              </View>
+            </SafeAreaView>
 
             <View style={styles.drawerDivider} />
 
@@ -175,150 +177,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 5,
+    paddingVertical: 6,
     backgroundColor: Colors.surface,
     borderBottomColor: Colors.border,
     borderBottomWidth: 1,
     zIndex: 100,
   },
-  menuBtn: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerLogo: {
-    width: 80,
-    height: 60,
-  },
-
-  // Avatar
-  profileWrapper: {
-    position: 'relative',
-    zIndex: 1000,
-  },
-  avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.neutralBgAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-  },
-
-  // Profile dropdown
-  profileDropdown: {
-    position: 'absolute',
-    top: 44,
-    right: 0,
-    width: 175,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    ...Shadow.dropdown,
-  },
-  profileItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-    gap: 10,
-  },
-  profileItemIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    backgroundColor: Colors.neutralBgAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  profileItemText: {
-    fontFamily: 'Manrope_500Medium',
-    fontSize: 14,
-    color: Colors.text,
-  },
-  logoutText: {
-    fontFamily: 'Manrope_600SemiBold',
-    fontSize: 14,
-    color: Colors.danger,
-  },
-  dropdownDivider: {
-    height: 1,
-    backgroundColor: Colors.neutralBgAlt,
-    marginVertical: 4,
-  },
-
-  // Drawer
-  drawerOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  drawer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    width: 240,
-    backgroundColor: Colors.surface,
-    paddingTop: 0,
-    ...Shadow.dropdown,
-  },
-  drawerHeader: {
-    paddingHorizontal: 20,
-    paddingTop: 56,
-    paddingBottom: 16,
-  },
-  drawerLogo: {
-    width: 100,
-    height: 40,
-  },
-  drawerDivider: {
-    height: 1,
-    backgroundColor: Colors.border,
-    marginBottom: 8,
-  },
-  drawerItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    marginHorizontal: 8,
-    borderRadius: Radius.md,
-    marginBottom: 2,
-    gap: 12,
-  },
-  drawerItemActive: {
-    backgroundColor: Colors.tertiary,
-  },
-  drawerIconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: 9,
-    backgroundColor: Colors.neutralBgAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  drawerIconWrapActive: {
-    backgroundColor: Colors.secondaryLight,
-  },
-  drawerItemText: {
-    fontFamily: 'Manrope_500Medium',
-    fontSize: 14,
-    color: Colors.neutral,
-    flex: 1,
-  },
-  drawerItemTextActive: {
-    fontFamily: 'Manrope_700Bold',
-    color: Colors.text,
-  },
-  drawerActiveDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: Colors.secondary,
-  },
+  menuBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  headerLogo: { width: 90, height: 36 },
+  profileWrapper: { position: 'relative', zIndex: 1000 },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.neutralBgAlt, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: Colors.border },
+  profileDropdown: { position: 'absolute', top: 44, right: 0, width: 175, backgroundColor: Colors.surface, borderRadius: Radius.md, paddingVertical: 6, borderWidth: 1, borderColor: Colors.border, ...Shadow.dropdown },
+  profileItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 11, paddingHorizontal: 14, gap: 10 },
+  profileItemIcon: { width: 28, height: 28, borderRadius: 8, backgroundColor: Colors.neutralBgAlt, alignItems: 'center', justifyContent: 'center' },
+  profileItemText: { fontFamily: 'Manrope_500Medium', fontSize: 14, color: Colors.text },
+  logoutText: { fontFamily: 'Manrope_600SemiBold', fontSize: 14, color: Colors.danger },
+  dropdownDivider: { height: 1, backgroundColor: Colors.neutralBgAlt, marginVertical: 4 },
+  drawerOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  drawer: { position: 'absolute', top: 0, left: 0, bottom: 0, width: 240, backgroundColor: Colors.surface, paddingTop: 0, ...Shadow.dropdown },
+  drawerSafeArea: { backgroundColor: Colors.surface },
+  drawerHeader: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 },
+  drawerLogo: { width: 130, height: 46 },
+  drawerDivider: { height: 1, backgroundColor: Colors.border, marginBottom: 8 },
+  drawerItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, marginHorizontal: 8, borderRadius: Radius.md, marginBottom: 2, gap: 12 },
+  drawerItemActive: { backgroundColor: Colors.tertiary },
+  drawerIconWrap: { width: 34, height: 34, borderRadius: 9, backgroundColor: Colors.neutralBgAlt, alignItems: 'center', justifyContent: 'center' },
+  drawerIconWrapActive: { backgroundColor: Colors.secondaryLight },
+  drawerItemText: { fontFamily: 'Manrope_500Medium', fontSize: 14, color: Colors.neutral, flex: 1 },
+  drawerItemTextActive: { fontFamily: 'Manrope_700Bold', color: Colors.text },
+  drawerActiveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.secondary },
 });

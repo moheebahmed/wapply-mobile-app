@@ -222,7 +222,7 @@ export default function IntegrationsScreen() {
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
                 <Ionicons
-                  name={showSecret ? 'eye-off-outline' : 'eye-outline'}
+                  name={showSecret ? 'eye-outline' : 'eye-off-outline'}
                   size={16}
                   color={Colors.neutralLight}
                 />
