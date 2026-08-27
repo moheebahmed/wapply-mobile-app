@@ -2,13 +2,14 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Colors } from '@/constants/theme';
 
 type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
-function TabIcon({ name, color, focused }: { name: IoniconsName; color: string; focused: boolean }) {
+function TabIcon({ name, focused }: { name: IoniconsName; focused: boolean }) {
   return (
     <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-      <Ionicons name={name} size={22} color={focused ? '#16c77a' : '#6b7280'} />
+      <Ionicons name={name} size={20} color={focused ? Colors.secondary : Colors.tabInactive} />
     </View>
   );
 }
@@ -20,56 +21,45 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: styles.tabBar,
         tabBarLabelStyle: styles.tabLabel,
-        tabBarActiveTintColor: '#16c77a',
-        tabBarInactiveTintColor: '#6b7280',
+        tabBarActiveTintColor: Colors.secondary,
+        tabBarInactiveTintColor: Colors.tabInactive,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Overview',
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="grid" color={color} focused={focused} />
-          ),
+          tabBarIcon: ({ focused }) => <TabIcon name="grid" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="chatbots"
         options={{
           title: 'Chatbots',
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="chatbubble-ellipses" color={color} focused={focused} />
-          ),
+          tabBarIcon: ({ focused }) => <TabIcon name="chatbubble-ellipses" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="leads"
         options={{
           title: 'Leads',
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="people" color={color} focused={focused} />
-          ),
+          tabBarIcon: ({ focused }) => <TabIcon name="people" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="analytics"
         options={{
           title: 'Analytics',
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="bar-chart" color={color} focused={focused} />
-          ),
+          tabBarIcon: ({ focused }) => <TabIcon name="bar-chart" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="more"
         options={{
           title: 'More',
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon name="ellipsis-horizontal" color={color} focused={focused} />
-          ),
+          tabBarIcon: ({ focused }) => <TabIcon name="ellipsis-horizontal" focused={focused} />,
         }}
       />
-      {/* Hide old explore tab */}
       <Tabs.Screen
         name="explore"
         options={{ href: null }}
@@ -80,20 +70,25 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: '#ffffff',
-    borderTopColor: '#e5e7eb',
+    backgroundColor: Colors.surface,
+    borderTopColor: Colors.border,
     borderTopWidth: 1,
-    height: 60,
-    paddingBottom: 6,
+    height: 64,
+    paddingBottom: 8,
     paddingTop: 6,
   },
   tabLabel: {
+    fontFamily: 'Manrope_500Medium',
     fontSize: 10,
-    fontWeight: '500',
   },
   iconWrap: {
+    width: 40,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 14,
   },
-  iconWrapActive: {},
+  iconWrapActive: {
+    backgroundColor: Colors.secondaryLight,
+  },
 });
