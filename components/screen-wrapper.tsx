@@ -19,13 +19,10 @@ import { router } from 'expo-router';
 import { Colors, Radius, Shadow } from '@/constants/theme';
 
 const NAV_ITEMS = [
-  { label: 'Overview',       icon: 'grid-outline' as const,               route: '/(tabs)' },
-  { label: 'Chatbots',       icon: 'chatbubble-ellipses-outline' as const, route: '/(tabs)/chatbots' },
-  { label: 'Leads',          icon: 'people-outline' as const,              route: '/(tabs)/leads' },
-  { label: 'Analytics',      icon: 'bar-chart-outline' as const,           route: '/(tabs)/analytics' },
-  { label: 'Knowledge base', icon: 'book-outline' as const,                route: '/(tabs)/knowledge-base' },
-  { label: 'Integrations',   icon: 'git-network-outline' as const,         route: '/(tabs)/integrations' },
-  { label: 'Subscription',   icon: 'card-outline' as const,                route: '/(tabs)/subscription' },
+  { label: 'Overview', icon: 'grid-outline' as const, route: '/(tabs)' },
+  { label: 'Leads', icon: 'people-outline' as const, route: '/(tabs)/leads' },
+  { label: 'Analytics', icon: 'bar-chart-outline' as const, route: '/(tabs)/analytics' },
+  { label: 'Subscription', icon: 'card-outline' as const, route: '/(tabs)/subscription' },
 ];
 
 type Props = {
@@ -34,7 +31,7 @@ type Props = {
 };
 
 export default function ScreenWrapper({ children, activeNav }: Props) {
-  const [drawerOpen,  setDrawerOpen]  = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   return (
@@ -51,7 +48,7 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
         </TouchableOpacity>
 
         <Image
-          source={require('../assets/images/waaply-logo.png')}
+          source={require('../assets/images/head-waaply.png')}
           style={styles.headerLogo}
           resizeMode="contain"
         />
@@ -177,14 +174,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 6,
+    height: 64,
     backgroundColor: Colors.surface,
     borderBottomColor: Colors.border,
     borderBottomWidth: 1,
     zIndex: 100,
   },
+  headerLogo: {
+    width: 150,
+    height: 90,
+  },
   menuBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  headerLogo: { width: 90, height: 36 },
   profileWrapper: { position: 'relative', zIndex: 1000 },
   avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.neutralBgAlt, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: Colors.border },
   profileDropdown: { position: 'absolute', top: 44, right: 0, width: 175, backgroundColor: Colors.surface, borderRadius: Radius.md, paddingVertical: 6, borderWidth: 1, borderColor: Colors.border, ...Shadow.dropdown },
@@ -196,8 +196,17 @@ const styles = StyleSheet.create({
   drawerOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
   drawer: { position: 'absolute', top: 0, left: 0, bottom: 0, width: 240, backgroundColor: Colors.surface, paddingTop: 0, ...Shadow.dropdown },
   drawerSafeArea: { backgroundColor: Colors.surface },
-  drawerHeader: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 },
-  drawerLogo: { width: 130, height: 46 },
+  drawerHeader: {
+    height: 75,              //  fixed height
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    overflow: 'hidden',     
+  },
+  drawerLogo: {
+    width: 150,
+    height: 100,              
+  },
   drawerDivider: { height: 1, backgroundColor: Colors.border, marginBottom: 8 },
   drawerItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, marginHorizontal: 8, borderRadius: Radius.md, marginBottom: 2, gap: 12 },
   drawerItemActive: { backgroundColor: Colors.tertiary },

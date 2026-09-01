@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
   scrollContent: { flexGrow: 1, alignItems: 'center', paddingVertical: 36, paddingHorizontal: 16 },
-  logo: { width: 170, height: 68, marginBottom: 10 },
+  logo: { width: 120, height: 100,},
   card: {
     width: '100%',
     backgroundColor: Colors.surface,
