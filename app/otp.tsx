@@ -1,5 +1,11 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { Colors, Radius, Shadow } from '@/constants/theme';
+import { getCurrentUser, resendOtp, verifyOtp } from '@/services/auth';
+import { Ionicons } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -8,18 +14,15 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Colors, Radius, Shadow } from '@/constants/theme';
 
 const OTP_LENGTH       = 6;
 const RESEND_COUNTDOWN = 60;
 
 export default function OtpScreen() {
-  const { email } = useLocalSearchParams<{ email: string }>();
+  const { email, challenge_id, purpose } = useLocalSearchParams<{ email: string; challenge_id: string; purpose: 'login' | 'register' }>();
   const displayEmail = email || 'your@email.com';
 
   const [otp, setOtp]             = useState<string[]>(Array(OTP_LENGTH).fill(''));
@@ -27,6 +30,9 @@ export default function OtpScreen() {
   const [canResend, setCanResend] = useState(false);
   const [error, setError]         = useState('');
   const [verified, setVerified]   = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [currentChallengeId, setCurrentChallengeId] = useState(challenge_id || '');
 
   const inputRefs = useRef<(TextInput | null)[]>([]);
 
@@ -55,20 +61,77 @@ export default function OtpScreen() {
     }
   };
 
-  const handleVerify = (code?: string) => {
+  const handleVerify = async (code?: string) => {
     const finalCode = code ?? otp.join('');
-    if (finalCode.length < OTP_LENGTH) { setError('Please enter the complete 6-digit code.'); return; }
-    setVerified(true);
-    setTimeout(() => router.replace('/(tabs)'), 1500);
+    if (finalCode.length < OTP_LENGTH) { 
+      setError('Please enter the complete 6-digit code.');
+      return; 
+    }
+    
+    if (!currentChallengeId) {
+      setError('Challenge ID missing. Please try again.');
+      return;
+    }
+
+    setIsVerifying(true);
+    setError('');
+    
+    const result = await verifyOtp(currentChallengeId, finalCode);
+
+    if (result.success) {
+      // Extract token from response
+      const token = result.data.token;
+      
+      if (!token) {
+        setError('No authentication token received. Please try again.');
+        setIsVerifying(false);
+        return;
+      }
+
+      // Fetch current user data
+      const userResult = await getCurrentUser(token);
+      
+      if (userResult.success) {
+        setVerified(true);
+        // TODO: Store token and user data in global state/storage
+        // For now, just navigate after a brief delay to show success state
+        setTimeout(() => {
+          router.replace('/(tabs)');
+        }, 1500);
+      } else {
+        setError(userResult.error.message);
+      }
+    } else {
+      setError(result.error.message);
+    }
+
+    setIsVerifying(false);
   };
 
-  const handleResend = () => {
+  const handleResend = async () => {
     if (!canResend) return;
-    setOtp(Array(OTP_LENGTH).fill(''));
-    setError('');
-    setCountdown(RESEND_COUNTDOWN);
-    setCanResend(false);
-    inputRefs.current[0]?.focus();
+    if (!currentChallengeId) {
+      Alert.alert('Error', 'Challenge ID missing. Please go back and try again.');
+      return;
+    }
+
+    setIsResending(true);
+    const result = await resendOtp(currentChallengeId);
+
+    if (result.success) {
+      // Update challenge ID with the new one
+      setCurrentChallengeId(result.data.challenge_id || currentChallengeId);
+      setOtp(Array(OTP_LENGTH).fill(''));
+      setError('');
+      setCountdown(RESEND_COUNTDOWN);
+      setCanResend(false);
+      inputRefs.current[0]?.focus();
+      Alert.alert('Success', 'A new verification code has been sent to your email.');
+    } else {
+      Alert.alert('Resend failed', result.error.message);
+    }
+
+    setIsResending(false);
   };
 
   const filledCount = otp.filter(d => d !== '').length;
@@ -131,13 +194,19 @@ export default function OtpScreen() {
                   )}
 
                   <TouchableOpacity
-                    style={[styles.verifyBtn, filledCount < OTP_LENGTH && styles.verifyBtnDisabled]}
+                    style={[styles.verifyBtn, (filledCount < OTP_LENGTH || isVerifying) && styles.verifyBtnDisabled]}
                     onPress={() => handleVerify()}
                     activeOpacity={0.85}
-                    disabled={filledCount < OTP_LENGTH}
+                    disabled={filledCount < OTP_LENGTH || isVerifying}
                   >
-                    <Ionicons name="checkmark-circle-outline" size={18} color={Colors.primaryFg} />
-                    <Text style={styles.verifyBtnText}>Verify code</Text>
+                    {isVerifying ? (
+                      <ActivityIndicator size="small" color={Colors.primaryFg} />
+                    ) : (
+                      <>
+                        <Ionicons name="checkmark-circle-outline" size={18} color={Colors.primaryFg} />
+                        <Text style={styles.verifyBtnText}>Verify code</Text>
+                      </>
+                    )}
                   </TouchableOpacity>
 
                   <View style={styles.dividerRow}>
@@ -148,10 +217,14 @@ export default function OtpScreen() {
 
                   <View style={styles.resendRow}>
                     <Text style={styles.resendLabel}>Didn't receive the code? </Text>
-                    <TouchableOpacity onPress={handleResend} disabled={!canResend}>
-                      <Text style={[styles.resendLink, !canResend && styles.resendLinkDisabled]}>
-                        {canResend ? 'Resend' : `Resend in ${countdown}s`}
-                      </Text>
+                    <TouchableOpacity onPress={handleResend} disabled={!canResend || isResending}>
+                      {isResending ? (
+                        <ActivityIndicator size="small" color={Colors.secondary} />
+                      ) : (
+                        <Text style={[styles.resendLink, !canResend && styles.resendLinkDisabled]}>
+                          {canResend ? 'Resend' : `Resend in ${countdown}s`}
+                        </Text>
+                      )}
                     </TouchableOpacity>
                   </View>
                 </>

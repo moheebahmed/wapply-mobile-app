@@ -1,20 +1,22 @@
+import { Colors, Radius, Shadow } from '@/constants/theme';
+import { registerUser } from '@/services/auth';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
   Image,
+  KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radius, Shadow } from '@/constants/theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Plan    = 'Free' | 'Starter' | 'Growth';
 type Billing = 'Monthly' | 'Yearly';
@@ -57,8 +59,9 @@ export default function SignupScreen() {
   const [confirmPass, setConfirmPass] = useState('');
   const [showPass, setShowPass]       = useState(false);
   const [focused, setFocused]         = useState<string | null>(null);
+  const [isLoading, setIsLoading]     = useState(false);
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (!name.trim() || !email.trim() || !password || !confirmPass) {
       Alert.alert('Missing details', 'Please complete all required fields.');
       return;
@@ -67,7 +70,27 @@ export default function SignupScreen() {
       Alert.alert('Passwords do not match', 'Please check your confirmation.');
       return;
     }
-    router.push({ pathname: '/otp', params: { email: email.trim() } });
+
+    setIsLoading(true);
+    const companyValue = company.trim();
+    const result = await registerUser(name.trim(), email.trim(), password, companyValue ? companyValue : undefined);
+
+    if (result.success) {
+      // Registration successful - proceed to OTP screen
+      router.push({
+        pathname: '/otp',
+        params: {
+          email: result.data.email_masked || email,
+          challenge_id: result.data.challenge_id,
+          purpose: result.data.purpose || 'register',
+        },
+      });
+    } else {
+      // Registration failed
+      Alert.alert('Registration failed', result.error.message);
+    }
+
+    setIsLoading(false);
   };
 
   return (
@@ -196,11 +219,17 @@ export default function SignupScreen() {
                 </View>
               )}
 
-              <TouchableOpacity style={styles.continueBtn} onPress={handleContinue} activeOpacity={0.85}>
-                <Text style={styles.continueBtnText}>
-                  {plan === 'Free' ? 'Create account' : 'Continue to payment'}
-                </Text>
-                <Ionicons name="arrow-forward" size={16} color={Colors.primaryFg} />
+              <TouchableOpacity style={styles.continueBtn} onPress={handleContinue} activeOpacity={0.85} disabled={isLoading}>
+                {isLoading ? (
+                  <ActivityIndicator size="small" color={Colors.primaryFg} />
+                ) : (
+                  <>
+                    <Text style={styles.continueBtnText}>
+                      {plan === 'Free' ? 'Create account' : 'Continue to payment'}
+                    </Text>
+                    <Ionicons name="arrow-forward" size={16} color={Colors.primaryFg} />
+                  </>
+                )}
               </TouchableOpacity>
 
               <Text style={styles.footerText}>

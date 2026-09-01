@@ -1,33 +1,54 @@
+import { Colors, Radius, Shadow } from '@/constants/theme';
+import { loginUser } from '@/services/auth';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Image } from 'react-native';
 import React, { useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
+  Image, KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radius, Shadow } from '@/constants/theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function LoginScreen() {
   const [email, setEmail]           = useState('');
   const [password, setPassword]     = useState('');
   const [showPass, setShowPass]     = useState(false);
   const [focusedField, setFocused]  = useState<string | null>(null);
+  const [isLoading, setIsLoading]   = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password) {
       Alert.alert('Missing details', 'Please enter your email and password.');
       return;
     }
-    router.replace('/(tabs)');
+
+    setIsLoading(true);
+    const result = await loginUser(email, password);
+
+    if (result.success) {
+      // Successful login - proceed to OTP screen
+      router.push({
+        pathname: '/otp',
+        params: {
+          email: result.data.email_masked,
+          challenge_id: result.data.challenge_id,
+          purpose: result.data.purpose,
+        },
+      });
+    } else {
+      // Failed login
+      Alert.alert('Login failed', result.error.message);
+    }
+
+    setIsLoading(false);
   };
 
   return (
@@ -113,9 +134,15 @@ export default function LoginScreen() {
               </View>
 
               {/* Login button */}
-              <TouchableOpacity style={styles.loginBtn} onPress={handleLogin} activeOpacity={0.85}>
-                <Text style={styles.loginBtnText}>Log in</Text>
-                <Ionicons name="arrow-forward" size={16} color={Colors.primaryFg} />
+              <TouchableOpacity style={styles.loginBtn} onPress={handleLogin} activeOpacity={0.85} disabled={isLoading}>
+                {isLoading ? (
+                  <ActivityIndicator size="small" color={Colors.primaryFg} />
+                ) : (
+                  <>
+                    <Text style={styles.loginBtnText}>Log in</Text>
+                    <Ionicons name="arrow-forward" size={16} color={Colors.primaryFg} />
+                  </>
+                )}
               </TouchableOpacity>
 
               {/* Divider */}
@@ -184,7 +211,7 @@ const styles = StyleSheet.create({
   loginBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     backgroundColor: Colors.primary, borderRadius: Radius.pill,
-    paddingVertical: 14, marginBottom: 14,
+    paddingVertical: 14, marginBottom: 14, minHeight: 48,
   },
   loginBtnText: { fontFamily: 'Manrope_700Bold', color: Colors.primaryFg, fontSize: 15 },
   dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
