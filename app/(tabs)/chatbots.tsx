@@ -26,11 +26,12 @@ export default function ChatbotsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Page heading */}
+        
         <Text style={styles.pageTitle}>Your chatbots</Text>
         <Text style={styles.pageSubtitle}>Build, publish and monitor every assistant.</Text>
 
         {/* Create button */}
-        <TouchableOpacity style={styles.createBtn} activeOpacity={0.85} onPress={() => router.push('/create-chatbot')}>
+        <TouchableOpacity style={styles.createBtn} activeOpacity={0.85}>
           <View style={styles.createBtnIcon}>
             <Ionicons name="add" size={16} color={Colors.secondary} />
           </View>
@@ -61,7 +62,7 @@ export default function ChatbotsScreen() {
             ))}
           </View>
 
-          <TouchableOpacity style={styles.getStartedBtn} activeOpacity={0.85} onPress={() => router.push('/create-chatbot')}>
+          <TouchableOpacity style={styles.getStartedBtn} activeOpacity={0.85}>
             <Text style={styles.getStartedText}>Get started</Text>
             <Ionicons name="arrow-forward" size={15} color={Colors.primaryFg} style={{ marginTop: 3 }}/>
           </TouchableOpacity>

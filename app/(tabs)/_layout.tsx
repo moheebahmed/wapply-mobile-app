@@ -34,10 +34,7 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="chatbots"
-        options={{
-          title: 'Chatbots',
-          tabBarIcon: ({ focused }) => <TabIcon name="chatbubble-ellipses" focused={focused} />,
-        }}
+        options={{ href: null }}
       />
       <Tabs.Screen
         name="leads"
@@ -54,30 +51,26 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="subscription"
+        options={{
+          title: 'Plans',
+          tabBarIcon: ({ focused }) => <TabIcon name="card" focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
         name="more"
         options={{
           title: 'More',
           tabBarIcon: ({ focused }) => <TabIcon name="ellipsis-horizontal" focused={focused} />,
         }}
       />
+      
       <Tabs.Screen
         name="explore"
         options={{ href: null }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ href: null }}
-      />
-      <Tabs.Screen
-        name="knowledge-base"
-        options={{ href: null }}
-      />
-      <Tabs.Screen
-        name="integrations"
-        options={{ href: null }}
-      />
-      <Tabs.Screen
-        name="subscription"
         options={{ href: null }}
       />
     </Tabs>

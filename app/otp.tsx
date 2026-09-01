@@ -18,14 +18,14 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const OTP_LENGTH       = 6;
+const OTP_LENGTH = 6;
 const RESEND_COUNTDOWN = 60;
 
 export default function OtpScreen() {
   const { email, challenge_id, purpose } = useLocalSearchParams<{ email: string; challenge_id: string; purpose: 'login' | 'register' }>();
   const displayEmail = email || 'your@email.com';
 
-  const [otp, setOtp]             = useState<string[]>(Array(OTP_LENGTH).fill(''));
+  const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [countdown, setCountdown] = useState(RESEND_COUNTDOWN);
   const [canResend, setCanResend] = useState(false);
   const [error, setError]         = useState('');
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
   scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 40, paddingHorizontal: 20 },
-  logo: { width: 160, height: 64, marginBottom: 10 },
+  logo: { width: 120, height: 100,},
   card: { width: '100%', backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: 24, borderWidth: 1, borderColor: Colors.border, ...Shadow.dropdown },
   backBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: Colors.neutralBgAlt, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   iconCircle: { width: 68, height: 68, borderRadius: 34, backgroundColor: Colors.secondaryLight, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 14 },
