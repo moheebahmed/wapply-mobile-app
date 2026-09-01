@@ -29,7 +29,7 @@ export default function OverviewScreen() {
         </View>
 
         {/* Create chatbot button */}
-        <TouchableOpacity style={styles.createBtn} activeOpacity={0.85} onPress={() => router.push('/create-chatbot')}>
+        <TouchableOpacity style={styles.createBtn} activeOpacity={0.85}>
           <View style={styles.createBtnIcon}>
             <Ionicons name="add" size={16} color={Colors.secondary} />
           </View>
@@ -79,7 +79,7 @@ export default function OverviewScreen() {
             <Text style={styles.emptySubtitle}>
               Create your first AI chatbot and start collecting qualified leads.
             </Text>
-            <TouchableOpacity style={styles.emptyBtn} activeOpacity={0.85} onPress={() => router.push('/create-chatbot')}>
+            <TouchableOpacity style={styles.emptyBtn} activeOpacity={0.85}>
               <Ionicons name="add" size={16} color={Colors.primaryFg} />
               <Text style={styles.emptyBtnText}>Create chatbot</Text>
             </TouchableOpacity>

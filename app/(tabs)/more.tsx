@@ -18,25 +18,17 @@ const MENU_SECTIONS: { title: string; items: MenuItem[] }[] = [
   {
     title: 'Main',
     items: [
-      { label: 'Overview',   icon: 'grid-outline',               route: '/(tabs)',          iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
-      { label: 'Chatbots',   icon: 'chatbubble-ellipses-outline', route: '/(tabs)/chatbots', iconBg: '#DBEAFE',             iconColor: '#2563EB' },
+      { label: 'Overview',   icon: 'grid-outline',               route: '/(tabs)',           iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
       { label: 'Leads',      icon: 'people-outline',              route: '/(tabs)/leads',    iconBg: '#FEF3C7',             iconColor: '#D97706' },
       { label: 'Analytics',  icon: 'bar-chart-outline',           route: '/(tabs)/analytics', iconBg: '#EDE9FE',            iconColor: '#7C3AED' },
-    ],
-  },
-  {
-    title: 'Configuration',
-    items: [
-      { label: 'Knowledge base', icon: 'book-outline',        route: '/(tabs)/knowledge-base', iconBg: Colors.neutralBgAlt, iconColor: Colors.neutral },
-      { label: 'Integrations',   icon: 'git-network-outline', route: '/(tabs)/integrations', badge: 'Soon', iconBg: Colors.neutralBgAlt, iconColor: Colors.neutral },
     ],
   },
   {
     title: 'Account',
     items: [
       { label: 'Subscription', icon: 'card-outline',        route: '/(tabs)/subscription', iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
-      { label: 'Settings',     icon: 'settings-outline',    route: '/(tabs)/profile', iconBg: Colors.neutralBgAlt,  iconColor: Colors.neutral },
-      { label: 'Help & Support', icon: 'help-circle-outline', route: null,     iconBg: '#DBEAFE',             iconColor: '#2563EB' },
+      { label: 'Settings',     icon: 'settings-outline',    route: '/(tabs)/profile',      iconBg: Colors.neutralBgAlt,  iconColor: Colors.neutral },
+      { label: 'Help & Support', icon: 'help-circle-outline', route: null,                 iconBg: '#DBEAFE',             iconColor: '#2563EB' },
     ],
   },
 ];

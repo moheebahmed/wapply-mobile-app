@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
     paddingHorizontal: 20,
   },
-  logo: { width: 180, height: 70, marginBottom: 8 },
+  logo: { width: 120, height: 100,},
   card: {
     width: '100%',
     backgroundColor: Colors.surface,
