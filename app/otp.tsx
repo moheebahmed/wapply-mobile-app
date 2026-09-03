@@ -1,7 +1,9 @@
 import { Colors, Radius, Shadow } from '@/constants/theme';
+import { useAuth } from '@/context/AuthContext';
 import { getCurrentUser, resendOtp, verifyOtp } from '@/services/auth';
-import * as SecureStore from 'expo-secure-store';import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -23,6 +25,7 @@ const RESEND_COUNTDOWN = 60;
 
 export default function OtpScreen() {
   const { email, challenge_id, purpose } = useLocalSearchParams<{ email: string; challenge_id: string; purpose: 'login' | 'register' }>();
+  const { setToken, setUser } = useAuth();
   const displayEmail = email || 'your@email.com';
 
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
@@ -92,6 +95,10 @@ export default function OtpScreen() {
       const userResult = await getCurrentUser(token);
       
       if (userResult.success) {
+        // Store token and user in auth context
+        setToken(token);
+        setUser(userResult.data);
+        
         setVerified(true);
         // Save token and user to AsyncStorage
         await SecureStore.setItemAsync('auth_token', token);

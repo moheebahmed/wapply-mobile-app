@@ -1,5 +1,11 @@
+import { Colors, Radius, Shadow } from '@/constants/theme';
+import { forgotPassword } from '@/services/auth';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -11,23 +17,31 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { Colors, Radius, Shadow } from '@/constants/theme';
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail]         = useState('');
   const [focused, setFocused]     = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError]         = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!email.trim()) { setError('Please enter your email address.'); return; }
     if (!isValidEmail(email)) { setError('Please enter a valid email address.'); return; }
     setError('');
-    setSubmitted(true);
+    setIsLoading(true);
+
+    const result = await forgotPassword(email.trim());
+
+    if (result.success) {
+      setSubmitted(true);
+    } else {
+      setError(result.error.message);
+    }
+
+    setIsLoading(false);
   };
 
   return (
@@ -76,9 +90,15 @@ export default function ForgotPasswordScreen() {
                     </View>
                   )}
 
-                  <TouchableOpacity style={[styles.sendBtn, !email.trim() && styles.sendBtnDisabled]} onPress={handleSend} activeOpacity={0.85}>
-                    <Text style={styles.sendBtnText}>Send reset link</Text>
-                    <Ionicons name="arrow-forward" size={17} color={Colors.primaryFg} />
+                  <TouchableOpacity style={[styles.sendBtn, (!email.trim() || isLoading) && styles.sendBtnDisabled]} onPress={handleSend} activeOpacity={0.85} disabled={isLoading}>
+                    {isLoading ? (
+                      <ActivityIndicator size="small" color={Colors.primaryFg} />
+                    ) : (
+                      <>
+                        <Text style={styles.sendBtnText}>Send reset link</Text>
+                        <Ionicons name="arrow-forward" size={17} color={Colors.primaryFg} />
+                      </>
+                    )}
                   </TouchableOpacity>
 
                   <View style={styles.dividerRow}>
@@ -123,8 +143,15 @@ export default function ForgotPasswordScreen() {
 
                   <View style={styles.footerRow}>
                     <Text style={styles.footerText}>Didn't receive it? </Text>
-                    <TouchableOpacity onPress={() => setSubmitted(false)}>
-                      <Text style={styles.loginLink}>Resend</Text>
+                    <TouchableOpacity onPress={async () => {
+                      setIsLoading(true);
+                      const result = await forgotPassword(email.trim());
+                      if (!result.success) {
+                        Alert.alert('Error', result.error.message);
+                      }
+                      setIsLoading(false);
+                    }} disabled={isLoading}>
+                      <Text style={[styles.loginLink, isLoading && { opacity: 0.5 }]}>Resend</Text>
                     </TouchableOpacity>
                   </View>
                 </>
@@ -141,14 +168,14 @@ const styles = StyleSheet.create({
   bg: { flex: 1, backgroundColor: Colors.tertiary },
   safe: { flex: 1 },
   flex: { flex: 1 },
-   scrollContent: {
+  scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 40,
     paddingHorizontal: 20,
   },
-   logo: { width: 120, height: 100,},
+  logo: { width: 120, height: 100 },
   card: { width: '100%', backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: 24, borderWidth: 1, borderColor: Colors.border, ...Shadow.dropdown },
   backBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: Colors.neutralBgAlt, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: Colors.secondaryLight, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 14 },

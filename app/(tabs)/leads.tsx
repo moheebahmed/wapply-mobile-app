@@ -1,29 +1,174 @@
-import React, { useState } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import ScreenWrapper from '@/components/screen-wrapper';
 import { Colors, Radius, Shadow } from '@/constants/theme';
+import { useAuth } from '@/context/AuthContext';
+import { getLeadDetail, getLeads, updateLeadStatus, type Lead } from '@/services/leads';
+import { Ionicons } from '@expo/vector-icons';
+import React, { useEffect, useState } from 'react';
+import {
+    ActivityIndicator,
+    Alert,
+    Modal,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
+} from 'react-native';
 
-const STATUS_OPTIONS = ['All statuses', 'New', 'Qualified', 'Converted', 'Lost'];
+const STATUS_OPTIONS = ['All statuses', 'new', 'contacted', 'qualified', 'converted', 'lost'];
+
+const STATUS_DISPLAY: Record<string, string> = {
+  'All statuses': 'All statuses',
+  'new': 'New',
+  'contacted': 'Contacted',
+  'qualified': 'Qualified',
+  'converted': 'Converted',
+  'lost': 'Lost',
+};
 
 const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  New:       { bg: Colors.secondaryLight,  text: Colors.secondaryDark },
-  Qualified: { bg: '#DBEAFE',              text: '#1D4ED8' },
-  Converted: { bg: '#F0FDF4',              text: '#15803D' },
-  Lost:      { bg: Colors.dangerLight,     text: Colors.danger },
+  'new':       { bg: Colors.secondaryLight,  text: Colors.secondaryDark },
+  'contacted': { bg: '#FEF3C7',              text: '#D97706' },
+  'qualified': { bg: '#DBEAFE',              text: '#1D4ED8' },
+  'converted': { bg: '#F0FDF4',              text: '#15803D' },
+  'lost':      { bg: Colors.dangerLight,     text: Colors.danger },
 };
 
 export default function LeadsScreen() {
   const [search, setSearch]           = useState('');
   const [status, setStatus]           = useState('All statuses');
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [leads, setLeads]             = useState<Lead[]>([]);
+  const [loading, setLoading]         = useState(false);
+  const { token } = useAuth();
+
+  // Modal state
+  const [selectedLead, setSelectedLead] = useState<any | null>(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [leadDetailLoading, setLeadDetailLoading] = useState(false);
+
+  // Fetch leads when token, status, or search changes
+  useEffect(() => {
+    if (!token) return;
+    fetchLeads();
+  }, [token, status, search]);
+
+  const fetchLeads = async () => {
+    if (!token) return;
+    setLoading(true);
+    try {
+      const statusFilter = status === 'All statuses' ? undefined : status;
+      const result = await getLeads(token, {
+        status: statusFilter,
+        q: search || undefined,
+        per_page: 50,
+      });
+
+      if (result.success) {
+        const leadsArray = Array.isArray(result.data) ? result.data : [];
+        setLeads(leadsArray);
+      } else {
+        Alert.alert('Error', result.error.message);
+        setLeads([]);
+      }
+    } catch (err) {
+      Alert.alert('Error', 'Failed to fetch leads');
+      setLeads([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStatusChange = async (leadId: number, newStatus: string) => {
+    if (!token) return;
+    
+    try {
+      const result = await updateLeadStatus(
+        token,
+        leadId,
+        newStatus as 'new' | 'contacted' | 'qualified' | 'converted' | 'lost'
+      );
+
+      if (result.success) {
+        // Update local state
+        setLeads(leads.map(lead => 
+          lead.id === leadId ? { ...lead, status: newStatus as any } : lead
+        ));
+        Alert.alert('Success', 'Lead status updated');
+      } else {
+        Alert.alert('Error', result.error.message);
+      }
+    } catch (err) {
+      Alert.alert('Error', 'Failed to update lead status');
+    }
+  };
+
+  const openLeadDetail = async (lead: Lead) => {
+    if (!token) return;
+    setLeadDetailLoading(true);
+    try {
+      const result = await getLeadDetail(token, lead.id);
+      if (result.success) {
+        setSelectedLead(result.data);
+        setModalVisible(true);
+      } else {
+        Alert.alert('Error', 'Failed to fetch lead details');
+      }
+    } catch (err) {
+      Alert.alert('Error', 'Failed to load lead details');
+    } finally {
+      setLeadDetailLoading(false);
+    }
+  };
+
+  const renderLeadItem = (lead: Lead) => (
+    <View key={lead.id} style={styles.leadCard}>
+      <TouchableOpacity 
+        style={styles.leadHeader}
+        onPress={() => openLeadDetail(lead)}
+        activeOpacity={0.7}
+      >
+        <View style={styles.leadInfo}>
+          <Text style={styles.leadName}>Lead #{lead.id}</Text>
+          <Text style={styles.leadMeta}>Chatbot: {lead.chatbot_id}</Text>
+        </View>
+        <TouchableOpacity
+          style={[
+            styles.statusBadge,
+            { backgroundColor: STATUS_COLORS[lead.status]?.bg || Colors.border }
+          ]}
+          onPress={() => {
+            // Show status options
+            const options = ['new', 'contacted', 'qualified', 'converted', 'lost']
+              .filter(s => s !== lead.status)
+              .map(s => ({
+                text: STATUS_DISPLAY[s],
+                onPress: () => handleStatusChange(lead.id, s),
+              }));
+            
+            options.push({ text: 'Cancel', onPress: async () => {} });
+            Alert.alert('Change Status', 'Select new status:', options);
+          }}
+        >
+          <Text style={[
+            styles.statusBadgeText,
+            { color: STATUS_COLORS[lead.status]?.text || Colors.text }
+          ]}>
+            {STATUS_DISPLAY[lead.status]}
+          </Text>
+        </TouchableOpacity>
+      </TouchableOpacity>
+    </View>
+  );
+
+  const filteredLeads = (Array.isArray(leads) ? leads : []).filter(lead => {
+    const matchesStatus = status === 'All statuses' || lead.status === status;
+    const matchesSearch = !search || 
+      lead.id.toString().includes(search) ||
+      lead.chatbot_id.toString().includes(search);
+    return matchesStatus && matchesSearch;
+  });
 
   return (
     <ScreenWrapper activeNav="Leads">
@@ -71,7 +216,7 @@ export default function LeadsScreen() {
               onPress={() => setDropdownOpen(v => !v)}
             >
               <Ionicons name="funnel-outline" size={14} color={Colors.neutral} />
-              <Text style={styles.dropdownText}>{status}</Text>
+              <Text style={styles.dropdownText}>{STATUS_DISPLAY[status] || status}</Text>
               <Ionicons
                 name={dropdownOpen ? 'chevron-up' : 'chevron-down'}
                 size={14}
@@ -92,7 +237,7 @@ export default function LeadsScreen() {
                       <View style={[styles.statusDot, { backgroundColor: STATUS_COLORS[opt]?.bg ?? Colors.border }]} />
                     )}
                     <Text style={[styles.dropdownItemText, opt === status && styles.dropdownItemTextActive]}>
-                      {opt}
+                      {STATUS_DISPLAY[opt]}
                     </Text>
                     {opt === status && (
                       <Ionicons name="checkmark" size={14} color={Colors.secondary} style={{ marginLeft: 'auto' }} />
@@ -126,27 +271,167 @@ export default function LeadsScreen() {
               onPress={() => setStatus(status === s ? 'All statuses' : s)}
               activeOpacity={0.7}
             >
-              <Text style={[styles.chipText, status === s && styles.chipTextActive]}>{s}</Text>
+              <Text style={[styles.chipText, status === s && styles.chipTextActive]}>{STATUS_DISPLAY[s]}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
 
-        {/* Empty state */}
-        <View style={styles.emptyCard}>
-          <View style={styles.emptyIconOuter}>
-            <View style={styles.emptyIconInner}>
-              <Ionicons name="people-outline" size={28} color={Colors.secondary} />
-            </View>
-            <View style={styles.searchBadge}>
-              <Ionicons name="search-outline" size={12} color={Colors.neutral} />
-            </View>
+        {/* Loading indicator */}
+        {loading && (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={Colors.secondary} />
           </View>
-          <Text style={styles.emptyTitle}>No leads found</Text>
-          <Text style={styles.emptySubtitle}>
-            Published chatbots will capture qualified{'\n'}leads here automatically.
-          </Text>
-        </View>
+        )}
+
+        {/* Leads list or empty state */}
+        {!loading && filteredLeads.length > 0 ? (
+          <View style={styles.leadsList}>
+            {filteredLeads.map(renderLeadItem)}
+          </View>
+        ) : !loading ? (
+          <View style={styles.emptyCard}>
+            <View style={styles.emptyIconOuter}>
+              <View style={styles.emptyIconInner}>
+                <Ionicons name="people-outline" size={28} color={Colors.secondary} />
+              </View>
+              <View style={styles.searchBadge}>
+                <Ionicons name="search-outline" size={12} color={Colors.neutral} />
+              </View>
+            </View>
+            <Text style={styles.emptyTitle}>No leads found</Text>
+            <Text style={styles.emptySubtitle}>
+              Published chatbots will capture qualified{'\n'}leads here automatically.
+            </Text>
+          </View>
+        ) : null}
       </ScrollView>
+
+      {/* Lead Detail Modal */}
+      <Modal
+        visible={modalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            {/* Header */}
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Lead Details</Text>
+              <TouchableOpacity onPress={() => setModalVisible(false)}>
+                <Ionicons name="close" size={24} color={Colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            {leadDetailLoading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={Colors.secondary} />
+              </View>
+            ) : selectedLead ? (
+              <ScrollView style={styles.modalScrollContent} showsVerticalScrollIndicator={false}>
+                {/* Lead ID */}
+                <View style={styles.detailCard}>
+                  <View style={styles.detailRow}>
+                    <Ionicons name="person-circle-outline" size={20} color={Colors.secondary} />
+                    <View style={styles.detailContent}>
+                      <Text style={styles.detailLabel}>Lead ID</Text>
+                      <Text style={styles.detailValue}>#{selectedLead.id}</Text>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Chatbot */}
+                {selectedLead.chatbot && (
+                  <View style={styles.detailCard}>
+                    <View style={styles.detailRow}>
+                      <Ionicons name="chatbubble-ellipses-outline" size={20} color={Colors.secondary} />
+                      <View style={styles.detailContent}>
+                        <Text style={styles.detailLabel}>Chatbot</Text>
+                        <Text style={styles.detailValue}>{selectedLead.chatbot.name}</Text>
+                      </View>
+                    </View>
+                  </View>
+                )}
+
+                {/* Email */}
+                {selectedLead.email && (
+                  <View style={styles.detailCard}>
+                    <View style={styles.detailRow}>
+                      <Ionicons name="mail-outline" size={20} color={Colors.secondary} />
+                      <View style={styles.detailContent}>
+                        <Text style={styles.detailLabel}>Email</Text>
+                        <Text style={styles.detailValue}>{selectedLead.email}</Text>
+                      </View>
+                    </View>
+                  </View>
+                )}
+
+                {/* Phone */}
+                {selectedLead.phone && (
+                  <View style={styles.detailCard}>
+                    <View style={styles.detailRow}>
+                      <Ionicons name="call-outline" size={20} color={Colors.secondary} />
+                      <View style={styles.detailContent}>
+                        <Text style={styles.detailLabel}>Phone</Text>
+                        <Text style={styles.detailValue}>{selectedLead.phone}</Text>
+                      </View>
+                    </View>
+                  </View>
+                )}
+
+                {/* Name */}
+                {selectedLead.name && (
+                  <View style={styles.detailCard}>
+                    <View style={styles.detailRow}>
+                      <Ionicons name="person-outline" size={20} color={Colors.secondary} />
+                      <View style={styles.detailContent}>
+                        <Text style={styles.detailLabel}>Name</Text>
+                        <Text style={styles.detailValue}>{selectedLead.name}</Text>
+                      </View>
+                    </View>
+                  </View>
+                )}
+
+                {/* Status */}
+                <View style={styles.detailCard}>
+                  <View style={styles.detailRow}>
+                    <Ionicons name="flag-outline" size={20} color={Colors.secondary} />
+                    <View style={styles.detailContent}>
+                      <Text style={styles.detailLabel}>Status</Text>
+                      <View style={[styles.statusPill, { backgroundColor: STATUS_COLORS[selectedLead.status]?.bg }]}>
+                        <Text style={[styles.statusPillText, { color: STATUS_COLORS[selectedLead.status]?.text }]}>
+                          {STATUS_DISPLAY[selectedLead.status]}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+
+                {/* Change Status Button */}
+                <TouchableOpacity
+                  style={styles.changeStatusBtn}
+                  onPress={() => {
+                    const options = ['new', 'contacted', 'qualified', 'converted', 'lost']
+                      .filter(s => s !== selectedLead.status)
+                      .map(s => ({
+                        text: STATUS_DISPLAY[s],
+                        onPress: () => handleStatusChange(selectedLead.id, s),
+                      }));
+                    
+                    options.push({ text: 'Cancel', onPress: async () => {} });
+                    Alert.alert('Change Status', 'Select new status:', options);
+                  }}
+                >
+                  <Ionicons name="pencil-outline" size={16} color={Colors.primaryFg} />
+                  <Text style={styles.changeStatusBtnText}>Change Status</Text>
+                </TouchableOpacity>
+
+                <View style={{ height: 20 }} />
+              </ScrollView>
+            ) : null}
+          </View>
+        </View>
+      </Modal>
     </ScreenWrapper>
   );
 }
@@ -315,6 +600,56 @@ const styles = StyleSheet.create({
     color: Colors.secondaryDark,
   },
 
+  // Loading
+  loadingContainer: {
+    paddingVertical: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // Leads list
+  leadsList: {
+    gap: 10,
+  },
+  leadCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    ...Shadow.card,
+  },
+  leadHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  leadInfo: {
+    flex: 1,
+  },
+  leadName: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 14,
+    color: Colors.text,
+    marginBottom: 4,
+  },
+  leadMeta: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 12,
+    color: Colors.textSub,
+  },
+  statusBadge: {
+    borderRadius: Radius.sm,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+  },
+  statusBadgeText: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 12,
+  },
+
   // Empty state
   emptyCard: {
     backgroundColor: Colors.surface,
@@ -364,5 +699,96 @@ const styles = StyleSheet.create({
     color: Colors.textSub,
     textAlign: 'center',
     lineHeight: 20,
+  },
+
+  // Modal
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: Colors.surface,
+    borderTopLeftRadius: Radius.lg,
+    borderTopRightRadius: Radius.lg,
+    maxHeight: '90%',
+    paddingTop: 0,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  modalTitle: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 18,
+    color: Colors.text,
+  },
+  modalScrollContent: {
+    padding: 16,
+  },
+
+  // Detail Card
+  detailCard: {
+    backgroundColor: Colors.tertiary,
+    borderRadius: Radius.md,
+    padding: 14,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  detailContent: {
+    flex: 1,
+  },
+  detailLabel: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 11,
+    color: Colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 4,
+  },
+  detailValue: {
+    fontFamily: 'Manrope_500Medium',
+    fontSize: 14,
+    color: Colors.text,
+  },
+
+  // Status Pill
+  statusPill: {
+    borderRadius: Radius.pill,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    alignSelf: 'flex-start',
+  },
+  statusPillText: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 12,
+  },
+
+  // Change Status Button
+  changeStatusBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.primary,
+    borderRadius: Radius.pill,
+    paddingVertical: 12,
+    marginTop: 14,
+  },
+  changeStatusBtnText: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 14,
+    color: Colors.primaryFg,
   },
 });
