@@ -28,7 +28,7 @@ const TIMEZONES = [
 
 export default function ProfileScreen() {
   const [name, setName] = useState('moheeb ahmed');
-  const [email, setEmail] = useState('moeebahmed606@gmail.com');
+  const [email, setEmail] = useState('moheebbahmed606@gmail.com');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [timezone, setTimezone] = useState('UTC');
   const [tzOpen, setTzOpen] = useState(false);
