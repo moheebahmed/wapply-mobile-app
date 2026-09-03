@@ -1,6 +1,6 @@
 import { Colors, Radius, Shadow } from '@/constants/theme';
 import { getCurrentUser, resendOtp, verifyOtp } from '@/services/auth';
-import { Ionicons } from '@expo/vector-icons';
+import * as SecureStore from 'expo-secure-store';import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -93,8 +93,9 @@ export default function OtpScreen() {
       
       if (userResult.success) {
         setVerified(true);
-        // TODO: Store token and user data in global state/storage
-        // For now, just navigate after a brief delay to show success state
+        // Save token and user to AsyncStorage
+        await SecureStore.setItemAsync('auth_token', token);
+        await SecureStore.setItemAsync('auth_user', JSON.stringify(userResult.data));
         setTimeout(() => {
           router.replace('/(tabs)');
         }, 1500);
