@@ -55,7 +55,7 @@ export default function LoginScreen() {
     <View style={styles.bg}>
       <SafeAreaView style={styles.safe}>
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.flex}
         >
           <ScrollView
@@ -177,6 +177,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 40,
     paddingHorizontal: 20,
+    paddingBottom: 60,
   },
   logo: { width: 120, height: 100,},
   card: {

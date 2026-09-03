@@ -28,7 +28,7 @@ const MENU_SECTIONS: { title: string; items: MenuItem[] }[] = [
     title: 'Account',
     items: [
       { label: 'Subscription', icon: 'card-outline',        route: '/(tabs)/subscription', iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
-      { label: 'Settings',     icon: 'settings-outline',    route: '/(tabs)/profile',      iconBg: Colors.neutralBgAlt,  iconColor: Colors.neutral },
+      { label: 'Settings',     icon: 'settings-outline',    route: '/(tabs)/settings',     iconBg: Colors.neutralBgAlt,  iconColor: Colors.neutral },
       { label: 'Help & Support', icon: 'help-circle-outline', route: null,                 iconBg: '#DBEAFE',             iconColor: '#2563EB' },
     ],
   },

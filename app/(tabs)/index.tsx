@@ -1,9 +1,13 @@
 import ScreenWrapper from '@/components/screen-wrapper';
 import { Colors, Radius, Shadow } from '@/constants/theme';
+import { DashboardData, getDashboard } from '@/services/dashboard';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React from 'react';
+import * as SecureStore from 'expo-secure-store';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,20 +15,122 @@ import {
   View,
 } from 'react-native';
 
-const USERNAME = 'moheeb';
-
 export default function OverviewScreen() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+  const [userName, setUserName] = useState('');
+
+  const fetchDashboard = async (isRefresh = false) => {
+    try {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+
+      const token = await SecureStore.getItemAsync('auth_token');
+      const userStr = await SecureStore.getItemAsync('auth_user');
+
+      if (!token) {
+        router.replace('/login');
+        return;
+      }
+
+      // Get username
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        setUserName(user?.name || user?.email || '');
+      }
+
+      const result = await getDashboard(token);
+
+      console.log('Dashboard API response:', JSON.stringify(result, null, 2));
+
+      if (result.success) {
+        console.log('Setting data:', result.data.counts);
+        setData(result.data);
+        setError('');
+      } else {
+        if (result.error.status === 401) {
+          await SecureStore.deleteItemAsync('auth_token');
+          router.replace('/login');
+          return;
+        }
+        setError(result.error.message);
+      }
+    } catch (e) {
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  // Loading state
+  if (loading) {
+    return (
+      <ScreenWrapper activeNav="Overview">
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color={Colors.secondary} />
+          <Text style={styles.loadingText}>Loading dashboard…</Text>
+        </View>
+      </ScreenWrapper>
+    );
+  }
+
+  // Error state
+  if (error && !data) {
+    return (
+      <ScreenWrapper activeNav="Overview">
+        <View style={styles.centered}>
+          <View style={styles.errorIcon}>
+            <Ionicons name="wifi-outline" size={32} color={Colors.danger} />
+          </View>
+          <Text style={styles.errorTitle}>Could not load dashboard</Text>
+          <Text style={styles.errorSub}>{error}</Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={() => fetchDashboard()} activeOpacity={0.85}>
+            <Ionicons name="refresh-outline" size={16} color={Colors.primaryFg} />
+            <Text style={styles.retryBtnText}>Try again</Text>
+          </TouchableOpacity>
+        </View>
+      </ScreenWrapper>
+    );
+  }
+
+  const chatbots = data?.counts?.chatbots ?? 0;
+  const leads = data?.counts?.leads ?? 0;
+  const messages = data?.usage?.messages ?? 0;
+  const conversion = 0;
+  const plan = data?.subscription?.plan?.name ?? 'Free';
+  const planStatus = data?.subscription?.status ?? 'active';
+  const renewsAt = data?.subscription?.current_period_ends_at ?? '';
+
   return (
     <ScreenWrapper activeNav="Overview">
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => fetchDashboard(true)}
+            colors={[Colors.secondary]}
+            tintColor={Colors.secondary}
+          />
+        }
       >
         {/* Greeting */}
         <View style={styles.greetingRow}>
           <View>
-            <Text style={styles.greeting}>Good to see you, {USERNAME} </Text>
-            <Text style={styles.greetingSub}>Here's what's happening across your chatbots.</Text>
+            <Text style={styles.greeting}>
+              Good to see you{userName ? `, ${userName.split(' ')[0]}` : ''}
+            </Text>
+            <Text style={styles.greetingSub}>
+              Here's what's happening across your chatbots.
+            </Text>
           </View>
         </View>
 
@@ -38,67 +144,120 @@ export default function OverviewScreen() {
 
         {/* Stats row */}
         <View style={styles.statsRow}>
-          <StatCard label="Chatbots" value="0" icon="chatbubble-ellipses" note="1 on Free" />
-          <StatCard label="Leads" value="0" icon="people" note="This month" />
+          <StatCard label="Chatbots" value={String(chatbots)} icon="chatbubble-ellipses" />
+          <StatCard label="Leads" value={String(leads)} icon="people" note="This month" />
         </View>
         <View style={styles.statsRow}>
-          <StatCard label="AI Messages" value="0" icon="sparkles" />
-          <StatCard label="Conversion" value="0%" icon="trending-up" />
+          <StatCard label="AI Messages" value={String(messages)} icon="sparkles" />
+          <StatCard label="Conversion" value={`${conversion}%`} icon="trending-up" />
         </View>
 
         {/* Subscription card */}
         <View style={styles.subCard}>
           <View style={styles.subCardLeft}>
             <Text style={styles.subCardLabel}>Current Plan</Text>
-            <Text style={styles.subCardPlan}>Free</Text>
+            <Text style={styles.subCardPlan}>{plan}</Text>
             <View style={styles.activeBadge}>
               <View style={styles.activeDot} />
-              <Text style={styles.activeBadgeText}>Active</Text>
+              <Text style={styles.activeBadgeText}>
+                {planStatus.charAt(0).toUpperCase() + planStatus.slice(1)}
+              </Text>
             </View>
+            {!!renewsAt && (
+              <Text style={styles.renewsText}>
+                Renews {new Date(renewsAt).toLocaleDateString()}
+              </Text>
+            )}
           </View>
-          <TouchableOpacity style={styles.upgradeBtn} activeOpacity={0.85}>
+          <TouchableOpacity
+            style={styles.upgradeBtn}
+            activeOpacity={0.85}
+            onPress={() => router.push('/(tabs)/subscription')}
+          >
             <Text style={styles.upgradeBtnText}>Upgrade</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Your chatbots */}
+        {/* Recent chatbots */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Your chatbots</Text>
             <TouchableOpacity style={styles.viewAllBtn}>
               <Text style={styles.viewAll}>View all</Text>
-              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} style={{ marginTop: 3 }}
-              />
+              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} />
             </TouchableOpacity>
           </View>
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIconCircle}>
-              <Ionicons name="chatbubble-ellipses-outline" size={26} color={Colors.secondary} />
+
+          {data?.recent_chatbots && data.recent_chatbots.length > 0 ? (
+            data.recent_chatbots.map((bot) => (
+              <View key={bot.id} style={styles.chatbotRow}>
+                <View style={styles.chatbotIcon}>
+                  <Ionicons name="chatbubble-ellipses-outline" size={16} color={Colors.secondary} />
+                </View>
+                <Text style={styles.chatbotName}>{bot.name}</Text>
+                <View style={[
+                  styles.statusBadge,
+                  bot.status === 'published' ? styles.statusPublished : styles.statusDraft,
+                ]}>
+                  <Text style={[
+                    styles.statusText,
+                    bot.status === 'published' ? styles.statusTextPublished : styles.statusTextDraft,
+                  ]}>
+                    {bot.status}
+                  </Text>
+                </View>
+              </View>
+            ))
+          ) : (
+            <View style={styles.emptyState}>
+              <View style={styles.emptyIconCircle}>
+                <Ionicons name="chatbubble-ellipses-outline" size={26} color={Colors.secondary} />
+              </View>
+              <Text style={styles.emptyTitle}>No chatbots yet</Text>
+              <Text style={styles.emptySubtitle}>
+                Create your first AI chatbot and start collecting qualified leads.
+              </Text>
+              <TouchableOpacity style={styles.emptyBtn} activeOpacity={0.85}>
+                <Ionicons name="add" size={16} color={Colors.primaryFg} />
+                <Text style={styles.emptyBtnText}>Create chatbot</Text>
+              </TouchableOpacity>
             </View>
-            <Text style={styles.emptyTitle}>No chatbots yet</Text>
-            <Text style={styles.emptySubtitle}>
-              Create your first AI chatbot and start collecting qualified leads.
-            </Text>
-            <TouchableOpacity style={styles.emptyBtn} activeOpacity={0.85}>
-              <Ionicons name="add" size={16} color={Colors.primaryFg} />
-              <Text style={styles.emptyBtnText}>Create chatbot</Text>
-            </TouchableOpacity>
-          </View>
+          )}
         </View>
 
         {/* Recent leads */}
         <View style={[styles.sectionCard, { marginBottom: 28 }]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent leads</Text>
-            <TouchableOpacity style={styles.viewAllBtn}>
+            <TouchableOpacity style={styles.viewAllBtn} onPress={() => router.push('/(tabs)/leads')}>
               <Text style={styles.viewAll}>View all</Text>
-              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} style={{ marginTop: 3 }} />
+              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} />
             </TouchableOpacity>
           </View>
-          <View style={styles.emptyLeads}>
-            <Ionicons name="people-outline" size={32} color={Colors.neutralLight} />
-            <Text style={styles.emptyLeadsText}>New leads will appear here.</Text>
-          </View>
+
+          {data?.recent_leads && data.recent_leads.length > 0 ? (
+            data.recent_leads.map((lead) => (
+              <View key={lead.id} style={styles.leadRow}>
+                <View style={styles.leadAvatar}>
+                  <Text style={styles.leadAvatarText}>
+                    {lead.name.charAt(0).toUpperCase()}
+                  </Text>
+                </View>
+                <View style={styles.leadInfo}>
+                  <Text style={styles.leadName}>{lead.name}</Text>
+                  <Text style={styles.leadEmail}>{lead.email}</Text>
+                </View>
+                <Text style={styles.leadDate}>
+                  {new Date(lead.created_at).toLocaleDateString()}
+                </Text>
+              </View>
+            ))
+          ) : (
+            <View style={styles.emptyLeads}>
+              <Ionicons name="people-outline" size={32} color={Colors.neutralLight} />
+              <Text style={styles.emptyLeadsText}>New leads will appear here.</Text>
+            </View>
+          )}
         </View>
       </ScrollView>
     </ScreenWrapper>
@@ -106,13 +265,9 @@ export default function OverviewScreen() {
 }
 
 function StatCard({
-  label,
-  value,
-  icon,
-  note,
+  label, value, icon, note,
 }: {
-  label: string;
-  value: string;
+  label: string; value: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
   note?: string;
 }) {
@@ -129,10 +284,72 @@ function StatCard({
 }
 
 const styles = StyleSheet.create({
-  scrollContent: { padding: 16, paddingBottom: 24 },
+  scrollContent: {
+    padding: 16,
+    paddingBottom: 24,
+  },
 
-  // Greeting
-  greetingRow: { marginBottom: 16 },
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 32,
+    gap: 12,
+  },
+
+  loadingText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 14,
+    color: Colors.textSub,
+    marginTop: 8,
+  },
+
+  errorIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: Colors.dangerLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+
+  errorTitle: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 17,
+    color: Colors.text,
+    textAlign: 'center',
+  },
+
+  errorSub: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 13,
+    color: Colors.textSub,
+    textAlign: 'center',
+  },
+
+  retryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: Colors.primary,
+    borderRadius: Radius.pill,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    marginTop: 8,
+  },
+
+  retryBtnText: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 14,
+    color: Colors.primaryFg,
+  },
+
+  greetingRow: {
+    marginBottom: 16,
+  },
+
   greeting: {
     fontFamily: 'Manrope_700Bold',
     fontSize: 20,
@@ -145,10 +362,10 @@ const styles = StyleSheet.create({
     color: Colors.textSub,
   },
 
-  // Create button
   createBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: Colors.primary,
     borderRadius: Radius.pill,
     paddingVertical: 11,
@@ -171,7 +388,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
-  // Stats
   statsRow: {
     flexDirection: 'row',
     gap: 10,
@@ -213,7 +429,6 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
 
-  // Subscription card
   subCard: {
     backgroundColor: Colors.primary,
     borderRadius: Radius.lg,
@@ -224,7 +439,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  subCardLeft: { gap: 6 },
+
+  subCardLeft: {
+    gap: 4,
+    flex: 1,
+  },
   subCardLabel: {
     fontFamily: 'Manrope_400Regular',
     fontSize: 11,
@@ -258,6 +477,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: Colors.secondary,
   },
+
+  renewsText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 10,
+    color: 'rgba(255,255,255,0.5)',
+  },
+
   upgradeBtn: {
     backgroundColor: Colors.secondary,
     borderRadius: Radius.pill,
@@ -270,7 +496,6 @@ const styles = StyleSheet.create({
     color: Colors.primaryFg,
   },
 
-  // Section cards
   sectionCard: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.lg,
@@ -302,8 +527,112 @@ const styles = StyleSheet.create({
     color: Colors.secondary,
   },
 
-  // Empty state
-  emptyState: { alignItems: 'center', paddingVertical: 20 },
+  // Chatbot row
+  chatbotRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    gap: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+
+  chatbotIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: Colors.secondaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  chatbotName: {
+    flex: 1,
+    fontFamily: 'Manrope_500Medium',
+    fontSize: 13,
+    color: Colors.text,
+  },
+
+  statusBadge: {
+    borderRadius: Radius.pill,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+  },
+
+  statusPublished: {
+    backgroundColor: Colors.secondaryLight,
+  },
+
+  statusDraft: {
+    backgroundColor: Colors.neutralBgAlt,
+  },
+
+  statusText: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 10,
+  },
+
+  statusTextPublished: {
+    color: Colors.secondaryDark,
+  },
+
+  statusTextDraft: {
+    color: Colors.textMuted,
+  },
+
+  // Lead row
+  leadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    gap: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+
+  leadAvatar: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: Colors.secondaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  leadAvatarText: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 14,
+    color: Colors.secondaryDark,
+  },
+
+  leadInfo: {
+    flex: 1,
+  },
+
+  leadName: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 13,
+    color: Colors.text,
+  },
+
+  leadEmail: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 11,
+    color: Colors.textMuted,
+  },
+
+  leadDate: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 11,
+    color: Colors.textMuted,
+  },
+
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 20,
+  },
+
   emptyIconCircle: {
     width: 56,
     height: 56,
@@ -326,10 +655,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 16,
     lineHeight: 18,
+    paddingHorizontal: 20,
   },
   emptyBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
     backgroundColor: Colors.primary,
     borderRadius: Radius.pill,
@@ -342,10 +673,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
 
-  emptyLeads: { alignItems: 'center', paddingVertical: 28, gap: 10 },
+  emptyLeads: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 28,
+    gap: 10,
+  },
   emptyLeadsText: {
     fontFamily: 'Manrope_400Regular',
     fontSize: 13,
     color: Colors.textMuted,
+    textAlign: 'center',
   },
 });

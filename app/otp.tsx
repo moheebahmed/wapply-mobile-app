@@ -3,6 +3,7 @@ import { useAuth } from '@/context/AuthContext';
 import { getCurrentUser, resendOtp, verifyOtp } from '@/services/auth';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -99,7 +100,9 @@ export default function OtpScreen() {
         setUser(userResult.data);
         
         setVerified(true);
-        // Redirect after showing success state
+        // Save token and user to AsyncStorage
+        await SecureStore.setItemAsync('auth_token', token);
+        await SecureStore.setItemAsync('auth_user', JSON.stringify(userResult.data));
         setTimeout(() => {
           router.replace('/(tabs)');
         }, 1500);

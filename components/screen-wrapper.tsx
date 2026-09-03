@@ -23,6 +23,7 @@ const NAV_ITEMS = [
   { label: 'Leads', icon: 'people-outline' as const, route: '/(tabs)/leads' },
   { label: 'Analytics', icon: 'bar-chart-outline' as const, route: '/(tabs)/analytics' },
   { label: 'Subscription', icon: 'card-outline' as const, route: '/(tabs)/subscription' },
+  { label: 'Settings',    icon: 'settings-outline' as const, route: '/(tabs)/settings' },
 ];
 
 type Props = {
@@ -73,7 +74,7 @@ export default function ScreenWrapper({ children, activeNav }: Props) {
                 <Text style={styles.profileItemText}>Profile</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.profileItem} onPress={() => setProfileOpen(false)} activeOpacity={0.7}>
+              <TouchableOpacity style={styles.profileItem} onPress={() => { setProfileOpen(false); router.push('/(tabs)/settings'); }} activeOpacity={0.7}>
                 <View style={styles.profileItemIcon}>
                   <Ionicons name="settings-outline" size={16} color={Colors.neutral} />
                 </View>
