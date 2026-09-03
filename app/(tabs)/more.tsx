@@ -1,9 +1,10 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import ScreenWrapper from '@/components/screen-wrapper';
 import { Colors, Radius, Shadow } from '@/constants/theme';
+import { useAuth } from '@/context/AuthContext';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type MenuItem = {
   label: string;
@@ -34,17 +35,40 @@ const MENU_SECTIONS: { title: string; items: MenuItem[] }[] = [
 ];
 
 export default function MoreScreen() {
+  const { user } = useAuth();
+  const [displayName, setDisplayName] = useState('');
+  const [displayEmail, setDisplayEmail] = useState('');
+  const [initials, setInitials] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      const name = user.name || 'User';
+      const email = user.email || 'user@wapply.co';
+      setDisplayName(name);
+      setDisplayEmail(email);
+      
+      // Get initials from name
+      const initial = name
+        .split(' ')
+        .map((w: string) => w[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 1);
+      setInitials(initial);
+    }
+  }, [user]);
+
   return (
     <ScreenWrapper activeNav="More">
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* User card */}
         <View style={styles.userCard}>
           <View style={styles.userAvatar}>
-            <Text style={styles.userAvatarText}>M</Text>
+            <Text style={styles.userAvatarText}>{initials}</Text>
           </View>
           <View style={styles.userInfo}>
-            <Text style={styles.userName}>moheeb</Text>
-            <Text style={styles.userEmail}>moheeb@wapply.co</Text>
+            <Text style={styles.userName}>{displayName}</Text>
+            <Text style={styles.userEmail}>{displayEmail}</Text>
           </View>
           <View style={styles.freeBadge}>
             <Text style={styles.freeBadgeText}>Free</Text>
