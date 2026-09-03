@@ -1,17 +1,21 @@
-import React, { useState } from 'react';
+import ScreenWrapper from '@/components/screen-wrapper';
+import { Colors, Radius, Shadow } from '@/constants/theme';
+import { useAuth } from '@/context/AuthContext';
+import { logout, logoutAll } from '@/services/auth';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
-  Platform,
-  Alert,
+  View
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import ScreenWrapper from '@/components/screen-wrapper';
-import { Colors, Radius, Shadow } from '@/constants/theme';
 
 const TIMEZONES = [
   'UTC',
@@ -27,8 +31,9 @@ const TIMEZONES = [
 ];
 
 export default function ProfileScreen() {
-  const [name, setName] = useState('moheeb ahmed');
-  const [email, setEmail] = useState('moeebahmed606@gmail.com');
+  const { user, token, setToken, setUser } = useAuth();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [timezone, setTimezone] = useState('UTC');
   const [tzOpen, setTzOpen] = useState(false);
@@ -37,8 +42,14 @@ export default function ProfileScreen() {
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  useEffect(() => {
+    if (user) {
+      setName(user.name || '');
+      setEmail(user.email || '');
+    }
+  }, [user]);
 
-  // Initials from name
   const initials = name
     .split(' ')
     .map(w => w[0])
@@ -52,6 +63,68 @@ export default function ProfileScreen() {
       return;
     }
     Alert.alert('Profile updated', 'Your changes have been saved.');
+  };
+
+  const handleLogout = async () => {
+    Alert.alert('Logout', 'Logout from this device only?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: async () => {
+          setIsLoggingOut(true);
+          if (!token) {
+            Alert.alert('Error', 'No active session found.');
+            setIsLoggingOut(false);
+            return;
+          }
+
+          const result = await logout(token);
+
+          if (result.success) {
+            setToken(null);
+            setUser(null);
+            router.replace('/login');
+          } else {
+            Alert.alert('Logout failed', result.error.message);
+          }
+          setIsLoggingOut(false);
+        },
+      },
+    ]);
+  };
+
+  const handleLogoutAll = async () => {
+    Alert.alert(
+      'Logout from all devices',
+      'This will logout from all devices and revoke all sessions.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Logout all',
+          style: 'destructive',
+          onPress: async () => {
+            setIsLoggingOut(true);
+            if (!token) {
+              Alert.alert('Error', 'No active session found.');
+              setIsLoggingOut(false);
+              return;
+            }
+
+            const result = await logoutAll(token);
+
+            if (result.success) {
+              setToken(null);
+              setUser(null);
+              router.replace('/login');
+            } else {
+              Alert.alert('Logout failed', result.error.message);
+            }
+            setIsLoggingOut(false);
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -292,6 +365,47 @@ export default function ProfileScreen() {
           <Ionicons name="checkmark" size={17} color={Colors.primaryFg} />
           <Text style={styles.saveBtnText}>Save changes</Text>
         </TouchableOpacity>
+
+        {/* ── Logout section ── */}
+        <View style={styles.logoutSection}>
+          <Text style={styles.logoutTitle}>Session</Text>
+          
+          <TouchableOpacity 
+            style={styles.logoutBtn} 
+            onPress={handleLogout} 
+            activeOpacity={0.85}
+            disabled={isLoggingOut}
+          >
+            {isLoggingOut ? (
+              <ActivityIndicator size="small" color={Colors.danger} />
+            ) : (
+              <>
+                <Ionicons name="log-out-outline" size={16} color={Colors.danger} />
+                <Text style={styles.logoutBtnText}>Logout</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.logoutAllBtn} 
+            onPress={handleLogoutAll} 
+            activeOpacity={0.85}
+            disabled={isLoggingOut}
+          >
+            {isLoggingOut ? (
+              <ActivityIndicator size="small" color={Colors.danger} />
+            ) : (
+              <>
+                <Ionicons name="log-out-outline" size={16} color={Colors.danger} />
+                <Text style={styles.logoutAllBtnText}>Logout from all devices</Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <Text style={styles.logoutNote}>
+            Logging out will end your current session. You can log back in anytime.
+          </Text>
+        </View>
       </ScrollView>
     </ScreenWrapper>
   );
@@ -500,6 +614,60 @@ const styles = StyleSheet.create({
     fontFamily: 'Manrope_700Bold',
     fontSize: 15,
     color: Colors.primaryFg,
+  },
+
+  // Logout section
+  logoutSection: {
+    marginTop: 8,
+    marginBottom: 36,
+  },
+  logoutTitle: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 12,
+    color: Colors.text,
+    marginBottom: 12,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  logoutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.pill,
+    paddingVertical: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  logoutBtnText: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 14,
+    color: Colors.danger,
+  },
+  logoutAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.dangerLight,
+    borderRadius: Radius.pill,
+    paddingVertical: 12,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: Colors.danger,
+  },
+  logoutAllBtnText: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 14,
+    color: Colors.danger,
+  },
+  logoutNote: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 11,
+    color: Colors.textMuted,
+    textAlign: 'center',
   },
 
 });

@@ -1,3 +1,7 @@
+import ScreenWrapper from '@/components/screen-wrapper';
+import { Colors, Radius, Shadow } from '@/constants/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import React from 'react';
 import {
   ScrollView,
@@ -6,10 +10,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import ScreenWrapper from '@/components/screen-wrapper';
-import { Colors, Radius, Shadow } from '@/constants/theme';
 
 const USERNAME = 'moheeb';
 
