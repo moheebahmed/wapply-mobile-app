@@ -157,11 +157,12 @@ export default function AnalyticsScreen() {
 
               <View style={styles.barsArea}>
                 {dailySeries.slice(-7).map((d, i) => {
-                  const height = Math.max((d.conversations / maxConv) * 48, 4);
+                  const height = Math.max((d.conversations / maxConv) * 72, 4);
+                  const leadsHeight = Math.max((d.leads / maxConv) * 36, 2);
                   return (
                     <View key={i} style={styles.barCol}>
                       <View style={styles.barStack}>
-                        <View style={[styles.barSegment, { backgroundColor: Colors.secondaryLight, height: Math.max((d.leads / maxConv) * 24, 2) }]} />
+                        <View style={[styles.barSegment, { backgroundColor: Colors.secondaryLight, height: leadsHeight }]} />
                         <View style={[styles.barSegment, { backgroundColor: Colors.secondary, height }]} />
                       </View>
                       <Text style={styles.barDay}>
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
   chartCard: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.lg,
-    padding: 16,
+    padding: 12,
     marginBottom: 12,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -408,8 +409,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    height: 64,
+    height: 70,
     marginBottom: 4,
+    overflow: 'hidden',
   },
   barCol: {
     flex: 1,

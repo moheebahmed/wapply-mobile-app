@@ -4,6 +4,7 @@ import { DashboardData, getDashboard } from '@/services/dashboard';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
+import { Linking } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -43,10 +44,10 @@ export default function OverviewScreen() {
 
       const result = await getDashboard(token);
 
-      console.log('Dashboard API response:', JSON.stringify(result, null, 2));
+      // console.log('Dashboard API response:', JSON.stringify(result, null, 2));
 
       if (result.success) {
-        console.log('Setting data:', result.data.counts);
+        // console.log('Setting data:', result.data.counts);
         setData(result.data);
         setError('');
       } else {
@@ -135,7 +136,7 @@ export default function OverviewScreen() {
         </View>
 
         {/* Create chatbot button */}
-        <TouchableOpacity style={styles.createBtn} activeOpacity={0.85}>
+        <TouchableOpacity style={styles.createBtn} activeOpacity={0.85} onPress={() => Linking.openURL('https://wapply.ai/login/')}>
           <View style={styles.createBtnIcon}>
             <Ionicons name="add" size={16} color={Colors.secondary} />
           </View>
@@ -217,7 +218,7 @@ export default function OverviewScreen() {
               <Text style={styles.emptySubtitle}>
                 Create your first AI chatbot and start collecting qualified leads.
               </Text>
-              <TouchableOpacity style={styles.emptyBtn} activeOpacity={0.85}>
+              <TouchableOpacity style={styles.emptyBtn} activeOpacity={0.85} onPress={() => Linking.openURL('https://wapply.ai/')}>
                 <Ionicons name="add" size={16} color={Colors.primaryFg} />
                 <Text style={styles.emptyBtnText}>Create chatbot</Text>
               </TouchableOpacity>

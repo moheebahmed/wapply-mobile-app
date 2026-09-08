@@ -1,7 +1,10 @@
 import { Colors, Radius, Shadow } from '@/constants/theme';
 import { loginUser } from '@/services/auth';
+import { useAuth } from '@/context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
+import { Linking } from 'react-native';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,11 +21,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function LoginScreen() {
-  const [email, setEmail]           = useState('');
-  const [password, setPassword]     = useState('');
-  const [showPass, setShowPass]     = useState(false);
-  const [focusedField, setFocused]  = useState<string | null>(null);
-  const [isLoading, setIsLoading]   = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [focusedField, setFocused] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const { setToken, setUser } = useAuth();
 
   const handleLogin = async () => {
     if (!email.trim() || !password) {
@@ -34,17 +38,28 @@ export default function LoginScreen() {
     const result = await loginUser(email, password);
 
     if (result.success) {
-      // Successful login - proceed to OTP screen
-      router.push({
-        pathname: '/otp',
-        params: {
-          email: result.data.email_masked,
-          challenge_id: result.data.challenge_id,
-          purpose: result.data.purpose,
-        },
-      });
+      // Check if backend returned token directly (OTP removed)
+      if (result.data.token) {
+        // Save token and user, go straight to dashboard
+        await SecureStore.setItemAsync('auth_token', result.data.token);
+        if (result.data.user) {
+          await SecureStore.setItemAsync('auth_user', JSON.stringify(result.data.user));
+          setUser(result.data.user);
+        }
+        setToken(result.data.token);
+        router.replace('/(tabs)');
+      } else {
+        // OTP flow (fallback in case the backend enables OTP again)
+        router.push({
+          pathname: '/otp',
+          params: {
+            email: result.data.email_masked,
+            challenge_id: result.data.challenge_id,
+            purpose: result.data.purpose,
+          },
+        });
+      }
     } else {
-      // Failed login
       Alert.alert('Login failed', result.error.message);
     }
 
@@ -115,7 +130,7 @@ export default function LoginScreen() {
                 <View style={[styles.inputWrap, focusedField === 'password' && styles.inputFocused]}>
                   <Ionicons name="lock-closed-outline" size={17} color={focusedField === 'password' ? Colors.secondary : Colors.neutralLight} />
                   <TextInput
-                    key={showPass ? 'visible' : 'hidden'}   
+                    key={showPass ? 'visible' : 'hidden'}
 
                     style={styles.input}
                     value={password}
@@ -155,7 +170,7 @@ export default function LoginScreen() {
               {/* Footer */}
               <View style={styles.footerRow}>
                 <Text style={styles.footerText}>New here? </Text>
-                <TouchableOpacity onPress={() => router.push('/signup')}>
+                <TouchableOpacity onPress={() => Linking.openURL('https://wapply.ai/sign-up/')}>
                   <Text style={styles.footerLink}>Create an account</Text>
                 </TouchableOpacity>
               </View>
@@ -168,7 +183,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  bg:   { flex: 1, backgroundColor: Colors.tertiary },
+  bg: { flex: 1, backgroundColor: Colors.tertiary },
   safe: { flex: 1 },
   flex: { flex: 1 },
   scrollContent: {
@@ -179,7 +194,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 60,
   },
-  logo: { width: 120, height: 100,},
+  logo: { width: 120, height: 100, },
   card: {
     width: '100%',
     backgroundColor: Colors.surface,

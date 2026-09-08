@@ -47,7 +47,7 @@ export default function ForgotPasswordScreen() {
   return (
     <View style={styles.bg}>
       <SafeAreaView style={styles.safe}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flex}>
           <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
             <Image source={require('../assets/images/waaply-logo.png')} style={styles.logo} resizeMode="contain" />
