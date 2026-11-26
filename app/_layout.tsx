@@ -4,25 +4,40 @@ import {
   Manrope_600SemiBold,
   Manrope_700Bold,
 } from '@expo-google-fonts/manrope';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AuthProvider } from '@/context/AuthContext';
+import { setupNotificationHandler, addNotificationResponseListener } from '@/services/notifications';
 
 export const unstable_settings = {
   anchor: '(tabs)',
 };
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+function NotificationHandler() {
+  const router = useRouter();
 
+  useEffect(() => {
+    setupNotificationHandler();
+
+    const cleanup = addNotificationResponseListener((_leadId: string) => {
+      router.push('/(tabs)/leads');
+    });
+
+    return () => {
+      if (cleanup) cleanup();
+    };
+  }, [router]);
+
+  return null;
+}
+
+export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     Manrope_400Regular,
     Manrope_500Medium,
@@ -41,6 +56,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
+        <NotificationHandler />
         <Stack>
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="login" options={{ headerShown: false }} />

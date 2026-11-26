@@ -4,57 +4,57 @@ const API_BASE_URL = 'https://web.wapply.ai/api/v1';
 
 export interface DashboardData {
   counts: {
-    chatbots:           number;
+    chatbots: number;
     published_chatbots: number;
-    leads:              number;
-    conversations:      number;
+    leads: number;
+    conversations: number;
   };
   usage: {
-    leads:    number;
+    leads: number;
     messages: number;
   };
   subscription: {
-    id:                       number;
-    status:                   string;
-    billing_cycle:            string;
-    current_period_ends_at:   string;
+    id: number;
+    status: string;
+    billing_cycle: string;
+    current_period_ends_at: string;
     current_period_starts_at: string;
     plan: {
-      id:            number;
-      name:          string;
-      slug:          string;
-      description:   string;
+      id: number;
+      name: string;
+      slug: string;
+      description: string;
       monthly_price: string;
-      yearly_price:  string;
-      currency:      string;
+      yearly_price: string;
+      currency: string;
       limits: {
         chatbots: number;
-        leads:    number;
+        leads: number;
         messages: number;
       };
       features: {
-        id:      number;
-        key:     string;
+        id: number;
+        key: string;
         enabled: boolean;
       }[];
     };
   };
   recent_chatbots: {
-    id:     number;
-    name:   string;
+    id: number;
+    name: string;
     status: string;
   }[];
   recent_leads: {
-    id:         number;
-    name:       string;
-    email:      string;
+    id: number;
+    name: string;
+    email: string;
     created_at: string;
   }[];
 }
 
 export interface ApiError {
   message: string;
-  status:  number;
+  status: number;
 }
 
 // ── Get Dashboard ─────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ export async function getDashboard(
     const response = await fetch(`${API_BASE_URL}/dashboard`, {
       method: 'GET',
       headers: {
-        'Accept':        'application/json',
+        'Accept': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
     });

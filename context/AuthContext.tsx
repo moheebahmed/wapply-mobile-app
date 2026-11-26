@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUserState(JSON.parse(storedUser));
         }
       } catch (e) {
-        // Nothing found — fresh start
+       
       } finally {
         setIsLoading(false);
       }

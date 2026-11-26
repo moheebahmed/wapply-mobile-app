@@ -19,10 +19,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ForgotPasswordScreen() {
-  const [email, setEmail]         = useState('');
-  const [focused, setFocused]     = useState(false);
+  const [email, setEmail] = useState('');
+  const [focused, setFocused] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError]         = useState('');
+  const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
@@ -165,9 +165,18 @@ export default function ForgotPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  bg: { flex: 1, backgroundColor: Colors.tertiary },
-  safe: { flex: 1 },
-  flex: { flex: 1 },
+  bg: {
+    flex: 1,
+    backgroundColor: Colors.tertiary,
+  },
+
+  safe: {
+    flex: 1,
+  },
+
+  flex: {
+    flex: 1,
+  },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
@@ -175,30 +184,202 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
     paddingHorizontal: 20,
   },
-  logo: { width: 120, height: 100 },
-  card: { width: '100%', backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: 24, borderWidth: 1, borderColor: Colors.border, ...Shadow.dropdown },
-  backBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: Colors.neutralBgAlt, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  iconCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: Colors.secondaryLight, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 14 },
-  successIconCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: Colors.secondaryLight, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 14 },
-  title: { fontFamily: 'Manrope_700Bold', fontSize: 22, color: Colors.text, textAlign: 'center', marginBottom: 8 },
-  subtitle: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: Colors.textSub, textAlign: 'center', lineHeight: 20, marginBottom: 20 },
-  emailHighlight: { fontFamily: 'Manrope_600SemiBold', color: Colors.secondary },
-  fieldLabel: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: Colors.text, marginBottom: 7 },
-  inputWrap: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: Colors.border, borderRadius: Radius.sm, paddingHorizontal: 13, paddingVertical: Platform.OS === 'ios' ? 13 : 10, backgroundColor: Colors.surface, gap: 9, marginBottom: 6 },
-  inputFocused: { borderColor: Colors.secondary, backgroundColor: Colors.tertiary },
-  inputError: { borderColor: Colors.danger, backgroundColor: Colors.dangerLight },
-  input: { flex: 1, fontFamily: 'Manrope_400Regular', fontSize: 14, color: Colors.text },
-  errorRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 10 },
-  errorText: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: Colors.danger },
-  sendBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: Colors.primary, borderRadius: Radius.pill, paddingVertical: 14, marginTop: 12, marginBottom: 14 },
-  sendBtnDisabled: { opacity: 0.45 },
-  sendBtnText: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: Colors.primaryFg },
-  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  divider: { flex: 1, height: 1, backgroundColor: Colors.border },
-  dividerText: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: Colors.textMuted },
-  footerRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  footerText: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: Colors.textSub },
-  loginLink: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: Colors.secondary },
-  hintBox: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: Colors.tertiary, borderRadius: Radius.sm, padding: 12, borderWidth: 1, borderColor: Colors.tertiaryBorder, marginBottom: 4 },
-  hintText: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: Colors.textSub, flex: 1, lineHeight: 18 },
+
+  logo: {
+    width: 120,
+    height: 100,
+  },
+  
+  card: {
+    width: '100%',
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    ...Shadow.dropdown,
+  },
+
+  backBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: Colors.neutralBgAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 18,
+  },
+
+  iconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: Colors.secondaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginBottom: 14,
+  },
+
+  successIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: Colors.secondaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginBottom: 14,
+  },
+
+  title: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 22,
+    color: Colors.text,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+
+  subtitle: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 13,
+    color: Colors.textSub,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 20,
+  },
+
+  emailHighlight: {
+    fontFamily: 'Manrope_600SemiBold',
+    color: Colors.secondary,
+  },
+
+  fieldLabel: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 13,
+    color: Colors.text,
+    marginBottom: 7,
+  },
+
+  inputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    paddingHorizontal: 13,
+    paddingVertical: Platform.OS === 'ios' ? 13 : 10,
+    backgroundColor: Colors.surface,
+    gap: 9,
+    marginBottom: 6,
+  },
+
+  inputFocused: {
+    borderColor: Colors.secondary,
+    backgroundColor: Colors.tertiary,
+  },
+
+  inputError: {
+    borderColor: Colors.danger,
+    backgroundColor: Colors.dangerLight,
+  },
+
+  input: {
+    flex: 1,
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 14,
+    color: Colors.text,
+  },
+
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 10,
+  },
+
+  errorText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 12,
+    color: Colors.danger,
+  },
+
+  sendBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.primary,
+    borderRadius: Radius.pill,
+    paddingVertical: 14,
+    marginTop: 12,
+    marginBottom: 14,
+  },
+
+  sendBtnDisabled: {
+    opacity: 0.45,
+  },
+
+  sendBtnText: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 15,
+    color: Colors.primaryFg,
+  },
+
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.border,
+  },
+
+  dividerText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 12,
+    color: Colors.textMuted,
+  },
+
+  footerRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  footerText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 14,
+    color: Colors.textSub,
+  },
+
+  loginLink: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 14,
+    color: Colors.secondary,
+  },
+
+  hintBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    backgroundColor: Colors.tertiary,
+    borderRadius: Radius.sm,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: Colors.tertiaryBorder,
+    marginBottom: 4,
+  },
+
+  hintText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 12,
+    color: Colors.textSub,
+    flex: 1,
+    lineHeight: 18,
+  },
 });

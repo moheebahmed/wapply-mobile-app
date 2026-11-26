@@ -5,29 +5,29 @@ const API_BASE_URL = 'https://web.wapply.ai/api/v1';
 export interface AnalyticsData {
   period: {
     from: string;
-    to:   string;
+    to: string;
     days: number;
   };
   totals: {
     conversations: number;
-    leads:         number;
+    leads: number;
   };
   chatbots: {
-    id:            number;
-    name:          string;
+    id: number;
+    name: string;
     conversations: number;
-    leads:         number;
+    leads: number;
   }[];
   daily: {
-    date:          string;
+    date: string;
     conversations: number;
-    leads:         number;
+    leads: number;
   }[];
 }
 
 export interface ApiError {
   message: string;
-  status:  number;
+  status: number;
 }
 
 // ── Get Analytics ─────────────────────────────────────────────────────────────
@@ -43,7 +43,7 @@ export async function getAnalytics(
     const response = await fetch(`${API_BASE_URL}/analytics?days=${days}`, {
       method: 'GET',
       headers: {
-        'Accept':        'application/json',
+        'Accept': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
     });
@@ -56,9 +56,6 @@ export async function getAnalytics(
     }
 
     const json = await response.json();
-
-    console.log('Analytics API response:', JSON.stringify(json, null, 2));
-
     if (!response.ok) {
       return {
         success: false,

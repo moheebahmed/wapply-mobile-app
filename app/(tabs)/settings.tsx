@@ -12,6 +12,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import ScreenWrapper from '@/components/screen-wrapper';
 import { Colors, Radius, Shadow } from '@/constants/theme';
+import * as SecureStore from 'expo-secure-store';
+import { useAuth } from '@/context/AuthContext';
+import { logout } from '@/services/auth';
+import { unregisterDeviceFromBackend } from '@/services/notifications';
 
 export default function SettingsScreen() {
   const [notifications, setNotifications] = useState(true);
@@ -19,6 +23,21 @@ export default function SettingsScreen() {
   const [emailUpdates, setEmailUpdates] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [analytics, setAnalytics] = useState(true);
+  const { token, setToken, setUser } = useAuth();
+
+  const handleLogout = async () => {
+    // Pehle device unregister karo (push notifications band karne ke liye)
+    if (token) {
+      await unregisterDeviceFromBackend(token);
+      await logout(token);
+    }
+    // Phir local data clear karo
+    await SecureStore.deleteItemAsync('auth_token');
+    await SecureStore.deleteItemAsync('auth_user');
+    setToken(null);
+    setUser(null);
+    router.replace('/login');
+  };
 
   return (
     <ScreenWrapper activeNav="Settings">
@@ -183,7 +202,7 @@ export default function SettingsScreen() {
         <TouchableOpacity
           style={styles.logoutBtn}
           activeOpacity={0.8}
-          onPress={() => router.replace('/login')}
+          onPress={handleLogout}
         >
           <Ionicons name="log-out-outline" size={18} color={Colors.danger} />
           <Text style={styles.logoutText}>Logout</Text>

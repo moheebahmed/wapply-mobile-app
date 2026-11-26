@@ -1,6 +1,7 @@
 import { Colors, Radius, Shadow } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { getCurrentUser, resendOtp, verifyOtp } from '@/services/auth';
+import { setupPushNotifications } from '@/services/notifications';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
@@ -31,8 +32,8 @@ export default function OtpScreen() {
   const [otp, setOtp] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [countdown, setCountdown] = useState(RESEND_COUNTDOWN);
   const [canResend, setCanResend] = useState(false);
-  const [error, setError]         = useState('');
-  const [verified, setVerified]   = useState(false);
+  const [error, setError] = useState('');
+  const [verified, setVerified] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [currentChallengeId, setCurrentChallengeId] = useState(challenge_id || '');
@@ -66,9 +67,9 @@ export default function OtpScreen() {
 
   const handleVerify = async (code?: string) => {
     const finalCode = code ?? otp.join('');
-    if (finalCode.length < OTP_LENGTH) { 
+    if (finalCode.length < OTP_LENGTH) {
       setError('Please enter the complete 6-digit code.');
-      return; 
+      return;
     }
     
     if (!currentChallengeId) {
@@ -103,6 +104,8 @@ export default function OtpScreen() {
         // Save token and user to AsyncStorage
         await SecureStore.setItemAsync('auth_token', token);
         await SecureStore.setItemAsync('auth_user', JSON.stringify(userResult.data));
+        // Register device for push notifications after OTP login
+        setupPushNotifications(token);
         setTimeout(() => {
           router.replace('/(tabs)');
         }, 1500);
@@ -257,42 +260,250 @@ export default function OtpScreen() {
 }
 
 const styles = StyleSheet.create({
-  bg: { flex: 1, backgroundColor: Colors.tertiary },
-  safe: { flex: 1 },
-  flex: { flex: 1 },
-  scrollContent: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 40, paddingHorizontal: 20 },
-  logo: { width: 120, height: 100,},
-  card: { width: '100%', backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: 24, borderWidth: 1, borderColor: Colors.border, ...Shadow.dropdown },
-  backBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: Colors.neutralBgAlt, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  iconCircle: { width: 68, height: 68, borderRadius: 34, backgroundColor: Colors.secondaryLight, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 14 },
-  title: { fontFamily: 'Manrope_700Bold', fontSize: 22, color: Colors.text, textAlign: 'center', marginBottom: 6 },
-  subtitle: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: Colors.textSub, textAlign: 'center' },
-  emailText: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: Colors.secondary, textAlign: 'center', marginBottom: 24 },
+  bg: {
+    flex: 1,
+    backgroundColor: Colors.tertiary,
+  },
 
-  // OTP — flex:1 + maxWidth so they always fit
-  otpRow: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 12, paddingHorizontal: 4 },
-  otpBox: { flex: 1, maxWidth: 42, height: 48, borderRadius: Radius.sm, borderWidth: 2, borderColor: Colors.border, backgroundColor: Colors.surface, fontFamily: 'Manrope_700Bold', fontSize: 18, color: Colors.text, textAlign: 'center' },
-  otpBoxFilled: { borderColor: Colors.secondary, backgroundColor: Colors.tertiary },
-  otpBoxError: { borderColor: Colors.danger, backgroundColor: Colors.dangerLight },
+  safe: {
+    flex: 1,
+  },
 
-  progressBar: { height: 3, backgroundColor: Colors.border, borderRadius: 2, marginBottom: 10, overflow: 'hidden' },
-  progressFill: { height: 3, backgroundColor: Colors.secondary, borderRadius: 2 },
-  errorRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 10, justifyContent: 'center' },
-  errorText: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: Colors.danger },
-  verifyBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: Colors.primary, borderRadius: Radius.pill, paddingVertical: 14, marginBottom: 14 },
-  verifyBtnDisabled: { opacity: 0.4 },
-  verifyBtnText: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: Colors.primaryFg },
-  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  divider: { flex: 1, height: 1, backgroundColor: Colors.border },
-  dividerText: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: Colors.textMuted },
-  resendRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  resendLabel: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: Colors.textSub },
-  resendLink: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: Colors.secondary },
-  resendLinkDisabled: { color: Colors.textMuted, fontFamily: 'Manrope_400Regular' },
-  successState: { alignItems: 'center', paddingVertical: 16 },
-  successCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: Colors.secondaryLight, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  successTitle: { fontFamily: 'Manrope_700Bold', fontSize: 24, color: Colors.text, marginBottom: 8 },
-  successSub: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: Colors.textSub, textAlign: 'center', lineHeight: 20, marginBottom: 18 },
-  successDots: { flexDirection: 'row', gap: 6 },
-  successDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.secondary, opacity: 0.6 },
+  flex: {
+    flex: 1,
+  },
+
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+    paddingHorizontal: 20,
+  },
+
+  logo: {
+    width: 120,
+    height: 100,
+  },
+
+  card: {
+    width: '100%',
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    ...Shadow.dropdown,
+  },
+
+  backBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: Colors.neutralBgAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 18,
+  },
+
+  iconCircle: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: Colors.secondaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    marginBottom: 14,
+  },
+
+  title: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 22,
+    color: Colors.text,
+    textAlign: 'center',
+    marginBottom: 6,
+  },
+
+  subtitle: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 13,
+    color: Colors.textSub,
+    textAlign: 'center',
+  },
+
+  emailText: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 13,
+    color: Colors.secondary,
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+
+  otpRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+    marginBottom: 12,
+    paddingHorizontal: 4,
+  },
+
+  otpBox: {
+    flex: 1,
+    maxWidth: 42,
+    height: 48,
+    borderRadius: Radius.sm,
+    borderWidth: 2,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 18,
+    color: Colors.text,
+    textAlign: 'center',
+  },
+
+  otpBoxFilled: {
+    borderColor: Colors.secondary,
+    backgroundColor: Colors.tertiary,
+  },
+
+  otpBoxError: {
+    borderColor: Colors.danger,
+    backgroundColor: Colors.dangerLight,
+  },
+
+  progressBar: {
+    height: 3,
+    backgroundColor: Colors.border,
+    borderRadius: 2,
+    marginBottom: 10,
+    overflow: 'hidden',
+  },
+
+  progressFill: {
+    height: 3,
+    backgroundColor: Colors.secondary,
+    borderRadius: 2,
+  },
+
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 10,
+    justifyContent: 'center',
+  },
+
+  errorText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 12,
+    color: Colors.danger,
+  },
+
+  verifyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.primary,
+    borderRadius: Radius.pill,
+    paddingVertical: 14,
+    marginBottom: 14,
+  },
+
+  verifyBtnDisabled: {
+    opacity: 0.4,
+  },
+
+  verifyBtnText: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 15,
+    color: Colors.primaryFg,
+  },
+
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.border,
+  },
+
+  dividerText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 12,
+    color: Colors.textMuted,
+  },
+
+  resendRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  resendLabel: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 13,
+    color: Colors.textSub,
+  },
+
+  resendLink: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 13,
+    color: Colors.secondary,
+  },
+
+  resendLinkDisabled: {
+    color: Colors.textMuted,
+    fontFamily: 'Manrope_400Regular',
+  },
+
+  successState: {
+    alignItems: 'center',
+    paddingVertical: 16,
+  },
+
+  successCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: Colors.secondaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+
+  successTitle: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 24,
+    color: Colors.text,
+    marginBottom: 8,
+  },
+
+  successSub: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 13,
+    color: Colors.textSub,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 18,
+  },
+
+  successDots: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+
+  successDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.secondary,
+    opacity: 0.6,
+  },
 });

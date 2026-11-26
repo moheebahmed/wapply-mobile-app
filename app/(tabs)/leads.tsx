@@ -5,15 +5,15 @@ import { getLeadDetail, getLeads, updateLeadStatus, type Lead } from '@/services
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  Alert,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 
 const STATUS_OPTIONS = ['All statuses', 'new', 'contacted', 'qualified', 'converted', 'lost'];
@@ -28,19 +28,19 @@ const STATUS_DISPLAY: Record<string, string> = {
 };
 
 const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  'new':       { bg: Colors.secondaryLight,  text: Colors.secondaryDark },
-  'contacted': { bg: '#FEF3C7',              text: '#D97706' },
-  'qualified': { bg: '#DBEAFE',              text: '#1D4ED8' },
-  'converted': { bg: '#F0FDF4',              text: '#15803D' },
-  'lost':      { bg: Colors.dangerLight,     text: Colors.danger },
+  'new': { bg: Colors.secondaryLight, text: Colors.secondaryDark },
+  'contacted': { bg: '#FEF3C7', text: '#D97706' },
+  'qualified': { bg: '#DBEAFE', text: '#1D4ED8' },
+  'converted': { bg: '#F0FDF4', text: '#15803D' },
+  'lost': { bg: Colors.dangerLight, text: Colors.danger },
 };
 
 export default function LeadsScreen() {
-  const [search, setSearch]           = useState('');
-  const [status, setStatus]           = useState('All statuses');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('All statuses');
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [leads, setLeads]             = useState<Lead[]>([]);
-  const [loading, setLoading]         = useState(false);
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [loading, setLoading] = useState(false);
   const { token } = useAuth();
 
   // Modal state
@@ -92,7 +92,7 @@ export default function LeadsScreen() {
 
       if (result.success) {
         // Update local state
-        setLeads(leads.map(lead => 
+        setLeads(leads.map(lead =>
           lead.id === leadId ? { ...lead, status: newStatus as any } : lead
         ));
         Alert.alert('Success', 'Lead status updated');
@@ -124,7 +124,7 @@ export default function LeadsScreen() {
 
   const renderLeadItem = (lead: Lead) => (
     <View key={lead.id} style={styles.leadCard}>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.leadHeader}
         onPress={() => openLeadDetail(lead)}
         activeOpacity={0.7}
@@ -146,8 +146,7 @@ export default function LeadsScreen() {
                 text: STATUS_DISPLAY[s],
                 onPress: () => handleStatusChange(lead.id, s),
               }));
-            
-            options.push({ text: 'Cancel', onPress: async () => {} });
+            options.push({ text: 'Cancel', onPress: async () => { } });
             Alert.alert('Change Status', 'Select new status:', options);
           }}
         >
@@ -164,7 +163,7 @@ export default function LeadsScreen() {
 
   const filteredLeads = (Array.isArray(leads) ? leads : []).filter(lead => {
     const matchesStatus = status === 'All statuses' || lead.status === status;
-    const matchesSearch = !search || 
+    const matchesSearch = !search ||
       lead.id.toString().includes(search) ||
       lead.chatbot_id.toString().includes(search);
     return matchesStatus && matchesSearch;
@@ -417,8 +416,7 @@ export default function LeadsScreen() {
                         text: STATUS_DISPLAY[s],
                         onPress: () => handleStatusChange(selectedLead.id, s),
                       }));
-                    
-                    options.push({ text: 'Cancel', onPress: async () => {} });
+                    options.push({ text: 'Cancel', onPress: async () => { } });
                     Alert.alert('Change Status', 'Select new status:', options);
                   }}
                 >

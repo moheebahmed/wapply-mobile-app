@@ -45,10 +45,10 @@ export const Typography = {
   heading2: { fontFamily: 'Manrope_700Bold', fontSize: 20 },
   heading3: { fontFamily: 'Manrope_700Bold', fontSize: 17 },
   heading4: { fontFamily: 'Manrope_600SemiBold', fontSize: 15 },
-  body:     { fontFamily: 'Manrope_400Regular', fontSize: 14 },
-  bodyMed:  { fontFamily: 'Manrope_500Medium', fontSize: 14 },
-  label:    { fontFamily: 'Manrope_600SemiBold', fontSize: 12 },
-  caption:  { fontFamily: 'Manrope_400Regular', fontSize: 11 },
+  body: { fontFamily: 'Manrope_400Regular', fontSize: 14 },
+  bodyMed: { fontFamily: 'Manrope_500Medium', fontSize: 14 },
+  label: { fontFamily: 'Manrope_600SemiBold', fontSize: 12 },
+  caption: { fontFamily: 'Manrope_400Regular', fontSize: 11 },
 };
 
 export const Radius = {

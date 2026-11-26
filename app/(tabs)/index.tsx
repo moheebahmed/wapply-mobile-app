@@ -1,13 +1,15 @@
 import ScreenWrapper from '@/components/screen-wrapper';
 import { Colors, Radius, Shadow } from '@/constants/theme';
 import { DashboardData, getDashboard } from '@/services/dashboard';
-import { Ionicons } from '@expo/vector-icons';
+import { createPortalLink } from '@/services/auth';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import { Linking } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -22,6 +24,7 @@ export default function OverviewScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [userName, setUserName] = useState('');
+  const [creatingChatbot, setCreatingChatbot] = useState(false);
 
   const fetchDashboard = async (isRefresh = false) => {
     try {
@@ -66,6 +69,37 @@ export default function OverviewScreen() {
     }
   };
 
+  const handleCreateChatbot = async () => {
+    try {
+      setCreatingChatbot(true);
+      const token = await SecureStore.getItemAsync('auth_token');
+      //console.log('Token:', it token ? `${token.substring(0, 20)}...` : 'NULL'); //
+      if (!token) {
+        router.replace('/login');
+        return;
+      }
+
+      const result = await createPortalLink(token);
+      //   console.log('Portal link result:', JSON.stringify(result, null, 2));
+      if (result.success) {
+        //   console.log('Redirect URL:', result.redirect_url);
+        Linking.openURL(result.redirect_url);
+      } else {
+        // console.log('Error:', result.error);
+        if (result.error.status === 401) {
+          await SecureStore.deleteItemAsync('auth_token');
+          router.replace('/login');
+          return;
+        }
+        Alert.alert('Error', result.error.message);
+      }
+    } catch (e) {
+      Alert.alert('Error', 'Something went wrong. Please try again.');
+    } finally {
+      setCreatingChatbot(false);
+    }
+  };
+
   useEffect(() => {
     fetchDashboard();
   }, []);
@@ -104,7 +138,6 @@ export default function OverviewScreen() {
   const chatbots = data?.counts?.chatbots ?? 0;
   const leads = data?.counts?.leads ?? 0;
   const messages = data?.usage?.messages ?? 0;
-  const conversion = 0;
   const plan = data?.subscription?.plan?.name ?? 'Free';
   const planStatus = data?.subscription?.status ?? 'active';
   const renewsAt = data?.subscription?.current_period_ends_at ?? '';
@@ -136,21 +169,31 @@ export default function OverviewScreen() {
         </View>
 
         {/* Create chatbot button */}
-        <TouchableOpacity style={styles.createBtn} activeOpacity={0.85} onPress={() => Linking.openURL('https://wapply.ai/login/')}>
+        <TouchableOpacity
+          style={styles.createBtn}
+          activeOpacity={0.85}
+          onPress={handleCreateChatbot}
+          disabled={creatingChatbot}
+        >
           <View style={styles.createBtnIcon}>
-            <Ionicons name="add" size={16} color={Colors.secondary} />
+            {creatingChatbot ? (
+              <ActivityIndicator size="small" color={Colors.secondary} />
+            ) : (
+              <Ionicons name="add" size={16} color={Colors.secondary} />
+            )}
           </View>
-          <Text style={styles.createBtnText}>Create chatbot</Text>
+          <Text style={styles.createBtnText}>
+            {creatingChatbot ? 'Please wait…' : 'Create chatbot'}
+          </Text>
         </TouchableOpacity>
 
         {/* Stats row */}
         <View style={styles.statsRow}>
-          <StatCard label="Chatbots" value={String(chatbots)} icon="chatbubble-ellipses" />
+          <StatCard label="Chatbots" value={String(chatbots)} icon="chatbubble-ellipses" robotIcon />
           <StatCard label="Leads" value={String(leads)} icon="people" note="This month" />
         </View>
         <View style={styles.statsRow}>
-          <StatCard label="AI Messages" value={String(messages)} icon="sparkles" />
-          <StatCard label="Conversion" value={`${conversion}%`} icon="trending-up" />
+          <StatCard label="AI Messages" value={String(messages)} icon="sparkles" note=" " style={{ flex: 1, maxWidth: '48%' }} aiIcon />
         </View>
 
         {/* Subscription card */}
@@ -185,7 +228,12 @@ export default function OverviewScreen() {
             <Text style={styles.sectionTitle}>Your chatbots</Text>
             <TouchableOpacity style={styles.viewAllBtn}>
               <Text style={styles.viewAll}>View all</Text>
-              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} />
+              <Ionicons
+                name="arrow-forward"
+                size={13}
+                color={Colors.secondary}
+                style={{ marginTop: 4 }}
+              />
             </TouchableOpacity>
           </View>
 
@@ -218,9 +266,20 @@ export default function OverviewScreen() {
               <Text style={styles.emptySubtitle}>
                 Create your first AI chatbot and start collecting qualified leads.
               </Text>
-              <TouchableOpacity style={styles.emptyBtn} activeOpacity={0.85} onPress={() => Linking.openURL('https://wapply.ai/')}>
-                <Ionicons name="add" size={16} color={Colors.primaryFg} />
-                <Text style={styles.emptyBtnText}>Create chatbot</Text>
+              <TouchableOpacity
+                style={styles.emptyBtn}
+                activeOpacity={0.85}
+                onPress={handleCreateChatbot}
+                disabled={creatingChatbot}
+              >
+                {creatingChatbot ? (
+                  <ActivityIndicator size="small" color={Colors.primaryFg} />
+                ) : (
+                  <Ionicons name="add" size={16} color={Colors.primaryFg} />
+                )}
+                <Text style={styles.emptyBtnText}>
+                  {creatingChatbot ? 'Please wait…' : 'Create chatbot'}
+                </Text>
               </TouchableOpacity>
             </View>
           )}
@@ -232,7 +291,12 @@ export default function OverviewScreen() {
             <Text style={styles.sectionTitle}>Recent leads</Text>
             <TouchableOpacity style={styles.viewAllBtn} onPress={() => router.push('/(tabs)/leads')}>
               <Text style={styles.viewAll}>View all</Text>
-              <Ionicons name="arrow-forward" size={13} color={Colors.secondary} />
+              <Ionicons
+                name="arrow-forward"
+                size={13}
+                color={Colors.secondary}
+                style={{ marginTop: 4 }}
+              />
             </TouchableOpacity>
           </View>
 
@@ -266,16 +330,24 @@ export default function OverviewScreen() {
 }
 
 function StatCard({
-  label, value, icon, note,
+  label, value, icon, note, style, robotIcon, aiIcon,
 }: {
   label: string; value: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
   note?: string;
+  style?: object;
+  robotIcon?: boolean;
+  aiIcon?: boolean;
 }) {
   return (
-    <View style={styles.statCard}>
+    <View style={[styles.statCard, style]}>
       <View style={styles.statIconWrap}>
-        <Ionicons name={icon} size={16} color={Colors.secondary} />
+        {robotIcon
+          ? <MaterialCommunityIcons name="robot" size={16} color={Colors.secondary} />
+          : aiIcon
+            ? <MaterialCommunityIcons name="forum" size={16} color={Colors.secondary} />
+            : <Ionicons name={icon} size={16} color={Colors.secondary} />
+        }
       </View>
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
@@ -401,6 +473,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderWidth: 1,
     borderColor: Colors.border,
+    minHeight: 110,
     ...Shadow.card,
   },
   statIconWrap: {
@@ -430,6 +503,10 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
 
+  statCardPlaceholder: {
+    flex: 1,
+  },
+
   subCard: {
     backgroundColor: Colors.primary,
     borderRadius: Radius.lg,
@@ -452,7 +529,7 @@ const styles = StyleSheet.create({
   },
   subCardPlan: {
     fontFamily: 'Manrope_700Bold',
-    fontSize: 20,
+    fontSize: 22,
     color: Colors.primaryFg,
   },
   activeBadge: {
@@ -481,7 +558,8 @@ const styles = StyleSheet.create({
 
   renewsText: {
     fontFamily: 'Manrope_400Regular',
-    fontSize: 10,
+    fontSize: 10.5,
+    paddingTop: 3,
     color: 'rgba(255,255,255,0.5)',
   },
 
@@ -489,7 +567,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.secondary,
     borderRadius: Radius.pill,
     paddingVertical: 10,
+    marginTop: 32,
     paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   upgradeBtnText: {
     fontFamily: 'Manrope_700Bold',

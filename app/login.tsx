@@ -1,5 +1,6 @@
 import { Colors, Radius, Shadow } from '@/constants/theme';
 import { loginUser } from '@/services/auth';
+import { setupPushNotifications } from '@/services/notifications';
 import { useAuth } from '@/context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -47,6 +48,8 @@ export default function LoginScreen() {
           setUser(result.data.user);
         }
         setToken(result.data.token);
+        // Register device for push notifications after login
+        setupPushNotifications(result.data.token);
         router.replace('/(tabs)');
       } else {
         // OTP flow (fallback in case the backend enables OTP again)
@@ -100,7 +103,7 @@ export default function LoginScreen() {
 
               {/* Email */}
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Email address</Text>
+                <Text style={[styles.label, styles.labelSpacing]}>Email address</Text>
                 <View style={[styles.inputWrap, focusedField === 'email' && styles.inputFocused]}>
                   <Ionicons name="mail-outline" size={17} color={focusedField === 'email' ? Colors.secondary : Colors.neutralLight} />
                   <TextInput
@@ -183,9 +186,19 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  bg: { flex: 1, backgroundColor: Colors.tertiary },
-  safe: { flex: 1 },
-  flex: { flex: 1 },
+  bg: {
+    flex: 1,
+    backgroundColor: Colors.tertiary,
+  },
+
+  safe: {
+    flex: 1,
+  },
+
+  flex: {
+    flex: 1,
+  },
+
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
@@ -194,7 +207,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 60,
   },
-  logo: { width: 120, height: 100, },
+
+  logo: {
+    width: 120,
+    height: 100,
+  },
+
   card: {
     width: '100%',
     backgroundColor: Colors.surface,
@@ -204,36 +222,141 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     ...Shadow.dropdown,
   },
-  cardHeader: { alignItems: 'center', marginBottom: 20 },
+
+  cardHeader: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+
   cardIconWrap: {
-    width: 48, height: 48, borderRadius: 24,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: Colors.secondaryLight,
-    alignItems: 'center', justifyContent: 'center', marginBottom: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
   },
-  title: { fontFamily: 'Manrope_700Bold', fontSize: 21, color: Colors.text, marginBottom: 5, textAlign: 'center' },
-  subtitle: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: Colors.textSub, textAlign: 'center', lineHeight: 19 },
-  fieldGroup: { marginBottom: 14 },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  label: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: Colors.text, marginBottom: 6 },
-  forgotLink: { fontFamily: 'Manrope_500Medium', fontSize: 12, color: Colors.secondary },
+
+  title: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 21,
+    color: Colors.text,
+    marginBottom: 5,
+    textAlign: 'center',
+  },
+
+  subtitle: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 13,
+    color: Colors.textSub,
+    textAlign: 'center',
+    lineHeight: 19,
+  },
+
+  fieldGroup: {
+    marginBottom: 14,
+  },
+
+  labelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+
+  label: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 13,
+    color: Colors.text,
+  },
+
+  labelSpacing: {
+    marginBottom: 6,
+  },
+
+  forgotLink: {
+    fontFamily: 'Manrope_500Medium',
+    fontSize: 12,
+    color: Colors.secondary,
+  },
+
   inputWrap: {
-    flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1.5, borderColor: Colors.border, borderRadius: Radius.sm,
-    paddingHorizontal: 12, paddingVertical: 11,
-    backgroundColor: Colors.surface, gap: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    borderRadius: Radius.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    backgroundColor: Colors.surface,
+    gap: 8,
   },
-  inputFocused: { borderColor: Colors.secondary, backgroundColor: Colors.tertiary },
-  input: { flex: 1, fontFamily: 'Manrope_400Regular', fontSize: 14, color: Colors.text },
+
+  inputFocused: {
+    borderColor: Colors.secondary,
+    backgroundColor: Colors.tertiary,
+  },
+
+  input: {
+    flex: 1,
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 14,
+    color: Colors.text,
+  },
+
   loginBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: Colors.primary, borderRadius: Radius.pill,
-    paddingVertical: 14, marginBottom: 14, minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.primary,
+    borderRadius: Radius.pill,
+    paddingVertical: 14,
+    marginBottom: 14,
+    minHeight: 48,
   },
-  loginBtnText: { fontFamily: 'Manrope_700Bold', color: Colors.primaryFg, fontSize: 15 },
-  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-  divider: { flex: 1, height: 1, backgroundColor: Colors.border },
-  dividerText: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: Colors.textMuted },
-  footerRow: { flexDirection: 'row', justifyContent: 'center' },
-  footerText: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: Colors.textSub },
-  footerLink: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: Colors.secondary },
+
+  loginBtnText: {
+    fontFamily: 'Manrope_700Bold',
+    color: Colors.primaryFg,
+    fontSize: 15,
+  },
+
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 14,
+  },
+
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.border,
+  },
+
+  dividerText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 12,
+    color: Colors.textMuted,
+  },
+
+  footerRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  footerText: {
+    fontFamily: 'Manrope_400Regular',
+    fontSize: 14,
+    color: Colors.textSub,
+  },
+
+  footerLink: {
+    fontFamily: 'Manrope_700Bold',
+    fontSize: 14,
+    color: Colors.secondary,
+  },
 });

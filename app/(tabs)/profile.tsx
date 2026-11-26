@@ -1,7 +1,7 @@
 import ScreenWrapper from '@/components/screen-wrapper';
 import { Colors, Radius, Shadow } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
-import { logout, logoutAll } from '@/services/auth';
+import { logout, logoutAll, updateProfile, changePassword } from '@/services/auth';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
 const TIMEZONES = [
   'UTC',
@@ -43,6 +44,7 @@ export default function ProfileScreen() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [focused, setFocused] = useState<string | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   useEffect(() => {
     if (user) {
       setName(user.name || '');
@@ -57,12 +59,52 @@ export default function ProfileScreen() {
     .toUpperCase()
     .slice(0, 2);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (newPassword && newPassword !== confirmPass) {
       Alert.alert('Passwords do not match', 'Please check your new password confirmation.');
       return;
     }
-    Alert.alert('Profile updated', 'Your changes have been saved.');
+
+    setIsSaving(true);
+    try {
+      const token = await SecureStore.getItemAsync('auth_token');
+      if (!token) { router.replace('/login'); return; }
+
+      // Update profile
+      const profileResult = await updateProfile(token, {
+        name: name.trim(),
+        email: email.trim(),
+        ...(avatarUrl.trim() ? { avatar: avatarUrl.trim() } : {}),
+        timezone,
+      });
+
+      if (!profileResult.success) {
+        Alert.alert('Update failed', profileResult.error.message);
+        return;
+      }
+
+      // Update local user in context & SecureStore
+      const updatedUser = profileResult.data;
+      setUser(updatedUser);
+      await SecureStore.setItemAsync('auth_user', JSON.stringify(updatedUser));
+
+      // Change password if provided
+      if (newPassword) {
+        const passResult = await changePassword(token, '', newPassword, confirmPass);
+        if (!passResult.success) {
+          Alert.alert('Profile saved', `But password change failed: ${passResult.error.message}`);
+          return;
+        }
+        setNewPassword('');
+        setConfirmPass('');
+      }
+
+      Alert.alert('Success', 'Your profile has been updated.');
+    } catch {
+      Alert.alert('Error', 'Something went wrong. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -361,18 +403,23 @@ export default function ProfileScreen() {
         </View>
 
         {/* ── Save button ── */}
-        <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.85}>
-          <Ionicons name="checkmark" size={17} color={Colors.primaryFg} />
-          <Text style={styles.saveBtnText}>Save changes</Text>
+        <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.85} disabled={isSaving}>
+          {isSaving ? (
+            <ActivityIndicator size="small" color={Colors.primaryFg} />
+          ) : (
+            <>
+              <Ionicons name="checkmark" size={17} color={Colors.primaryFg} />
+              <Text style={styles.saveBtnText}>Save changes</Text>
+            </>
+          )}
         </TouchableOpacity>
 
         {/* ── Logout section ── */}
         <View style={styles.logoutSection}>
           <Text style={styles.logoutTitle}>Session</Text>
-          
-          <TouchableOpacity 
-            style={styles.logoutBtn} 
-            onPress={handleLogout} 
+          <TouchableOpacity
+            style={styles.logoutBtn}
+            onPress={handleLogout}
             activeOpacity={0.85}
             disabled={isLoggingOut}
           >
@@ -386,9 +433,9 @@ export default function ProfileScreen() {
             )}
           </TouchableOpacity>
 
-          <TouchableOpacity 
-            style={styles.logoutAllBtn} 
-            onPress={handleLogoutAll} 
+          <TouchableOpacity
+            style={styles.logoutAllBtn}
+            onPress={handleLogoutAll}
             activeOpacity={0.85}
             disabled={isLoggingOut}
           >
@@ -671,4 +718,3 @@ const styles = StyleSheet.create({
   },
 
 });
-

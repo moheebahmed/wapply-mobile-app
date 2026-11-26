@@ -5,6 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import { getDashboard } from '@/services/dashboard';
 
 type MenuItem = {
   label: string;
@@ -19,17 +21,17 @@ const MENU_SECTIONS: { title: string; items: MenuItem[] }[] = [
   {
     title: 'Main',
     items: [
-      { label: 'Overview',   icon: 'grid-outline',               route: '/(tabs)',           iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
-      { label: 'Leads',      icon: 'people-outline',              route: '/(tabs)/leads',    iconBg: '#FEF3C7',             iconColor: '#D97706' },
-      { label: 'Analytics',  icon: 'bar-chart-outline',           route: '/(tabs)/analytics', iconBg: '#EDE9FE',            iconColor: '#7C3AED' },
+      { label: 'Overview', icon: 'grid-outline', route: '/(tabs)', iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
+      { label: 'Leads', icon: 'people-outline', route: '/(tabs)/leads', iconBg: '#FEF3C7', iconColor: '#D97706' },
+      { label: 'Analytics', icon: 'bar-chart-outline', route: '/(tabs)/analytics', iconBg: '#EDE9FE', iconColor: '#7C3AED' },
     ],
   },
   {
     title: 'Account',
     items: [
-      { label: 'Subscription', icon: 'card-outline',        route: '/(tabs)/subscription', iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
-      { label: 'Settings',     icon: 'settings-outline',    route: '/(tabs)/settings',     iconBg: Colors.neutralBgAlt,  iconColor: Colors.neutral },
-      { label: 'Help & Support', icon: 'help-circle-outline', route: null,                 iconBg: '#DBEAFE',             iconColor: '#2563EB' },
+      { label: 'Subscription', icon: 'card-outline', route: '/(tabs)/subscription', iconBg: Colors.secondaryLight, iconColor: Colors.secondary },
+      { label: 'Settings', icon: 'settings-outline', route: '/(tabs)/settings', iconBg: Colors.neutralBgAlt, iconColor: Colors.neutral },
+      { label: 'Help & Support', icon: 'help-circle-outline', route: null, iconBg: '#DBEAFE', iconColor: '#2563EB' },
     ],
   },
 ];
@@ -39,6 +41,7 @@ export default function MoreScreen() {
   const [displayName, setDisplayName] = useState('');
   const [displayEmail, setDisplayEmail] = useState('');
   const [initials, setInitials] = useState('');
+  const [planName, setPlanName] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -46,8 +49,6 @@ export default function MoreScreen() {
       const email = user.email || 'user@wapply.co';
       setDisplayName(name);
       setDisplayEmail(email);
-      
-      // Get initials from name
       const initial = name
         .split(' ')
         .map((w: string) => w[0])
@@ -56,6 +57,16 @@ export default function MoreScreen() {
         .slice(0, 1);
       setInitials(initial);
     }
+
+    // Fetch plan from dashboard
+    (async () => {
+      const token = await SecureStore.getItemAsync('auth_token');
+      if (!token) return;
+      const result = await getDashboard(token);
+      if (result.success) {
+        setPlanName(result.data.subscription?.plan?.name ?? 'Free');
+      }
+    })();
   }, [user]);
 
   return (
@@ -70,9 +81,11 @@ export default function MoreScreen() {
             <Text style={styles.userName}>{displayName}</Text>
             <Text style={styles.userEmail}>{displayEmail}</Text>
           </View>
-          <View style={styles.freeBadge}>
-            <Text style={styles.freeBadgeText}>Free</Text>
-          </View>
+          {!!planName && (
+            <View style={styles.planBadge}>
+              <Text style={styles.planBadgeText}>{planName}</Text>
+            </View>
+          )}
         </View>
 
         {/* Menu sections */}
@@ -110,7 +123,11 @@ export default function MoreScreen() {
         <TouchableOpacity
           style={styles.logoutBtn}
           activeOpacity={0.8}
-          onPress={() => router.replace('/login')}
+          onPress={async () => {
+            await SecureStore.deleteItemAsync('auth_token');
+            await SecureStore.deleteItemAsync('auth_user');
+            router.replace('/login');
+          }}
         >
           <Ionicons name="log-out-outline" size={18} color={Colors.danger} />
           <Text style={styles.logoutText}>Logout</Text>
@@ -160,18 +177,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: 'rgba(255,255,255,0.6)',
   },
-  freeBadge: {
-    backgroundColor: 'rgba(16,185,129,0.2)',
+
+  planBadge: {
+    backgroundColor: 'rgba(255,255,255,0.15)',
     borderRadius: Radius.pill,
-    paddingVertical: 4,
+    paddingVertical: 5,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.3)',
+    borderColor: 'rgba(255,255,255,0.2)',
   },
-  freeBadgeText: {
-    fontFamily: 'Manrope_600SemiBold',
+  planBadgeText: {
+    fontFamily: 'Manrope_700Bold',
     fontSize: 12,
-    color: Colors.secondary,
+    color: '#fff',
   },
 
   // Sections

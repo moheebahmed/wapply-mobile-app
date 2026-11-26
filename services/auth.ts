@@ -1,3 +1,5 @@
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
+
 export interface LoginRequest {
   email: string;
   password: string;
@@ -161,7 +163,7 @@ export async function registerUser(
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Network error';
-    console.error('Register error:', err);
+    // console.error('Register error:', err);
     return {
       success: false,
       error: {
@@ -534,5 +536,132 @@ export async function logoutAll(
         status: 0,
       },
     };
+  }
+}
+
+export async function createPortalLink(
+  token: string,
+  destination?: string
+): Promise<{ success: true; redirect_url: string } | { success: false; error: ApiError }> {
+  try {
+    const body: any = {};
+    if (destination) body.destination = destination;
+
+    const response = await fetch(`${API_BASE_URL}/app/portal-link`, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: {
+          message: data.message || 'Failed to create portal link',
+          status: response.status,
+        },
+      };
+    }
+
+    if (data.success && data.data?.redirect_url) {
+      return {
+        success: true,
+        redirect_url: data.data.redirect_url,
+      };
+    }
+
+    return {
+      success: false,
+      error: { message: 'Invalid response from server', status: 0 },
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Network error';
+    return { success: false, error: { message, status: 0 } };
+  }
+}
+
+export async function updateProfile(
+  token: string,
+  payload: { name?: string; email?: string; avatar?: string; timezone?: string }
+): Promise<{ success: true; data: any } | { success: false; error: ApiError }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/user`, {
+      method: 'PATCH',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: {
+          message: data.message || 'Failed to update profile',
+          status: response.status,
+        },
+      };
+    }
+
+    return {
+      success: true,
+      data: data.data || data,
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Network error';
+    return { success: false, error: { message, status: 0 } };
+  }
+}
+
+export async function changePassword(
+  token: string,
+  currentPassword: string,
+  newPassword: string,
+  newPasswordConfirmation: string
+): Promise<{ success: true; message: string } | { success: false; error: ApiError }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/user/password`, {
+      method: 'PUT',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        current_password: currentPassword,
+        password: newPassword,
+        password_confirmation: newPasswordConfirmation,
+      }),
+    });
+    console.log()
+    const data = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: {
+          message: data.message || 'Failed to change password',
+          status: response.status,
+        },
+      };
+    }
+
+    return {
+      success: true,
+      message: data.message || 'Password changed successfully',
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Network error';
+    return { success: false, error: { message, status: 0 } };
   }
 }
